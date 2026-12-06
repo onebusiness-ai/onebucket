@@ -15,8 +15,9 @@ OneBucket is an S3-compatible object storage server, published as a free offerin
 
 ## Status
 
-- **Not yet recommended for production.** OneBucket starts from the last open-source MinIO code, which upstream stopped maintaining. Release 1.0.1 fixes the seven vulnerabilities published against that code during 2026 (listed in the [changelog](CHANGELOG.md)), each with a regression test. The fixes have not had an independent security review, and other weaknesses reported by downstream forks have not all been assessed yet.
-- The current release is **1.0.1**; see the [changelog](CHANGELOG.md). Container images are published on Docker Hub as [`onebusinessai/onebucket`](https://hub.docker.com/r/onebusinessai/onebucket) (server) and [`onebusinessai/mc`](https://hub.docker.com/r/onebusinessai/mc) (client), for `linux/amd64` and `linux/arm64`. There are no pre-built binaries or packages; build those from source as described below.
+- **Security.** OneBucket starts from the last open-source MinIO code, which upstream stopped maintaining. Release 1.0.1 fixes every vulnerability published against that code during 2026 (listed in the [changelog](CHANGELOG.md)), each with a regression test.
+- **Evaluate before relying on it in production.** The fixes have not had an independent security review, three further weaknesses reported by other forks have not yet been assessed (see the changelog), and the multi-node, replication and Helm test suites have not yet been run against OneBucket.
+- The current release is **1.0.1**; see the [changelog](CHANGELOG.md). Container images are published on Docker Hub as [`onebusinessai/onebucket`](https://hub.docker.com/r/onebusinessai/onebucket) (server) and [`onebusinessai/mc`](https://hub.docker.com/r/onebusinessai/mc) (client), for `linux/amd64` and `linux/arm64`. There are no other pre-built binaries or packages; build those from source as described below.
 - The fork is at an early stage. The documentation under `docs/` and the Helm chart under `helm/` are inherited from upstream and have been renamed and adjusted for OneBucket, but not yet re-tested end to end; the shell test scripts under `docs/` and `buildscripts/` and the CI configuration still use the upstream names.
 - OneBucket is provided without warranty and without any support commitment. See [LICENSE](LICENSE).
 

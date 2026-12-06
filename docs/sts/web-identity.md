@@ -17,6 +17,8 @@ By default, the temporary security credentials created by AssumeRoleWithWebIdent
 
 ## Configuring OpenID Identity Provider on OneBucket
 
+The identity provider must sign ID tokens with an RSA or ECDSA key published at its JWKS endpoint (`RS256`, `RS384`, `RS512`, `ES256`, `ES384`, `ES512`). Tokens signed with HMAC and the client secret (`HS256`, `HS384`, `HS512`) are rejected.
+
 Configuration can be performed via OneBucket's standard configuration API (i.e. using `mc admin config set/get` commands) or equivalently via environment variables. For brevity we show only environment variables here:
 
 ```

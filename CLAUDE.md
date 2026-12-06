@@ -26,6 +26,10 @@ Project goals: full S3 compatibility, a complete admin UI built into the product
 
 The product version is semantic (`MAJOR.MINOR.PATCH`) and lives in the `VERSION` file at the repository root; it is stamped into the binary as `cmd.SemVer`, used for image tags (`make docker`, `make docker-mc`) and mirrored in the Helm chart's `version`, `appVersion` and default image tags. Git tags are `vX.Y.Z`. The binary also still carries an upstream-style `RELEASE.<commit timestamp>` tag (`cmd.ReleaseTag`), because clients and the admin API parse that form; release builds set `ONEBUCKET_RELEASE=RELEASE` when generating ldflags, otherwise the tag is `DEVELOPMENT.<timestamp>`.
 
+## Release workflow
+
+Work for the next version happens on a branch named `release-X.Y.Z`, created right after the previous release with `VERSION` and the chart's `version`/`appVersion` already bumped. To release: set the chart's default image tags to the new version, add the release to `CHANGELOG.md` (security fixes and changes in behaviour), merge to `main`, tag `vX.Y.Z`, push, and publish the `onebusinessai/onebucket` and `onebusinessai/mc` images as `X.Y.Z` and `latest` for `linux/amd64` and `linux/arm64`. Then start the next branch. When a change alters behaviour described under `docs/`, update that page in the same change.
+
 ## Commands
 
 Go 1.24+ is required (`go.mod` pins toolchain `go1.24.8`; newer local toolchains work).

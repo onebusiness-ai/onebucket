@@ -268,6 +268,10 @@ XML response for this API is similar to [AWS STS AssumeRoleWithWebIdentity](http
 
 XML error response for this API is similar to [AWS STS AssumeRoleWithWebIdentity](https://docs.aws.amazon.com/STS/latest/APIReference/API_AssumeRoleWithWebIdentity.html#API_AssumeRoleWithWebIdentity_Errors)
 
+A failed login returns the same `InvalidParameterValue` error whether the username is unknown, the password is wrong or the directory cannot be reached. The actual cause is written to the server log.
+
+Failed logins are limited. After 5 failed attempts within one minute for one username from one client address, or 50 failed attempts within one minute from one client address, further attempts from that address are refused with HTTP status 429 and the error code `TooManyRequests` until the minute has passed. The client address is the address of the connection to the server, so clients behind one proxy or load balancer, and logins made through the OneBucket Console, share an address. Each server in a cluster counts separately.
+
 ## Sample `POST` Request
 
 ```

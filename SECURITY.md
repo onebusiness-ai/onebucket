@@ -6,7 +6,9 @@ OneBucket is a community fork of the open-source MinIO server. It is not affilia
 
 ## Supported Versions
 
-OneBucket does not publish binary releases. Security fixes are applied to the current source tree only; to receive them, update to the latest source and rebuild.
+Only the latest release receives security fixes. Releases are tagged `vX.Y.Z` in the source repository and published as container images on Docker Hub (`onebusinessai/onebucket`, with the client as `onebusinessai/mc`); there are no other pre-built binaries. To receive a fix, update to the latest release, or to the latest source and rebuild.
+
+The security fixes in each release are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Reporting a Vulnerability
 
@@ -31,9 +33,9 @@ OneBucket intends to use the following disclosure process:
 2. A maintainer will respond and either confirm or reject the security report.
    If the report is rejected the response explains why.
 3. Code is audited to find any potential similar problems.
-4. Fixes are prepared for the current source tree.
-5. Once the fixes are applied, a security advisory is published.
-   TODO(onebucket): where security advisories are published.
+4. Fixes are prepared for the current source tree and released as a new version.
+5. Once the fix is released, it is described in [CHANGELOG.md](CHANGELOG.md).
+   TODO(onebucket): where security advisories are published, beyond the changelog.
    Please say in your report whether OneBucket should mention your contribution w.r.t. fixing
    the security issue. By default OneBucket will **not** publish this information to protect your privacy.
 
