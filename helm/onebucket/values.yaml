@@ -18,7 +18,7 @@ clusterDomain: cluster.local
 ##
 image:
   repository: docker.io/onebusinessai/onebucket
-  tag: 1.0.1
+  tag: 1.0.2
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -32,7 +32,7 @@ imagePullSecrets: []
 ##
 mcImage:
   repository: docker.io/onebusinessai/mc
-  tag: 1.0.1
+  tag: 1.0.2
   pullPolicy: IfNotPresent
 
 ## onebucket mode, i.e. standalone or distributed
@@ -527,6 +527,9 @@ environment:
   ## See docs/config/README.md in the source repository for the available variables.
   ## The upstream MINIO_* names are still accepted as legacy aliases.
   ## ONEBUCKET_BROWSER: "off"
+  ## Behind an ingress controller or load balancer, name its addresses so that
+  ## client addresses (aws:SourceIp, audit logs) are taken from its headers:
+  ## ONEBUCKET_API_TRUSTED_PROXIES: "10.42.0.0/16"
 
 ## The name of a secret in the same kubernetes namespace which contain secret values
 ## This can be useful for LDAP password, etc

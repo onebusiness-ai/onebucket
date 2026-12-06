@@ -1,5 +1,31 @@
 # Changelog
 
+## 1.0.2
+
+OneBucket is declared production ready with this release; see the status section of the [README](README.md) for the evidence and the limits.
+
+### Security fixes
+
+- **`aws:SourceIp` could be forged.** The server took the client address from the `X-Forwarded-For`, `X-Real-IP` and `Forwarded` headers of any request, so a client could claim any address and satisfy (or escape) a policy condition on `aws:SourceIp`, and put a false address in audit logs. Inherited from upstream. These headers are now believed only from proxies named in the new `ONEBUCKET_API_TRUSTED_PROXIES` setting, and in `X-Forwarded-For` only the entry added by such a proxy counts. The embedded console applies the same rule.
+
+### Changes in behaviour
+
+- **Deployments behind a reverse proxy or load balancer must set `ONEBUCKET_API_TRUSTED_PROXIES`** to the proxy's addresses or CIDR ranges. Until they do, every request appears to come from the proxy: policies with `aws:SourceIp` conditions will not match client addresses, and logs show the proxy. See [Trusted proxies](docs/config/README.md#trusted-proxies). An invalid value stops the server at startup.
+
+### Added
+
+- An end-to-end regression and benchmark suite under `regression/`. It runs in Docker, tests OneBucket from the outside across 30 feature areas, measures throughput and latency, and writes one Markdown report. It includes a server with TLS, and an upgrade test that starts OneBucket on drives written by the last open-source MinIO release. See [regression/README.md](regression/README.md). The report of each release is published under `regression/releases/`.
+- A security contact (`security@onebusiness.ai`) and GitHub private vulnerability reporting; see [SECURITY.md](SECURITY.md).
+
+### Known issues found by the regression suite
+
+Not fixed in this release:
+
+- `GetBucketPolicyStatus` answers `IsPublic=false` for buckets that allow anonymous access.
+- Lifecycle rules with `AbortIncompleteMultipartUpload` are rejected.
+
+Of the three weaknesses listed under 1.0.1 as not yet assessed: the `aws:SourceIp` one is fixed above; object-lock enforcement in multi-object deletes is covered by the suite and holds; object-level grants (ACLs) remain unassessed.
+
 ## 1.0.1
 
 Security release. It fixes the vulnerabilities published during 2026 against the last open-source MinIO code, which OneBucket inherited. All users of 1.0.0 should upgrade.

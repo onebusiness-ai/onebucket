@@ -54,6 +54,7 @@ import (
 	"github.com/minio/minio/internal/auth"
 	"github.com/minio/minio/internal/color"
 	"github.com/minio/minio/internal/config"
+	"github.com/minio/minio/internal/handlers"
 	"github.com/minio/minio/internal/kms"
 	"github.com/minio/minio/internal/legacyenv"
 	"github.com/minio/minio/internal/logger"
@@ -246,6 +247,11 @@ func initConsoleServer() (*consoleapi.Server, error) {
 	consoleCerts.GlobalCertsCADir = &consoleCerts.ConfigDir{
 		Path: globalCertsCADir.Get(),
 	}
+
+	// The console believes forwarding headers only from trusted proxies, and
+	// marks the requests it forwards to this server as its own.
+	consoleapi.SourceIPFunc = handlers.TrustedSourceIP
+	consoleapi.ForwardTokenHeader, consoleapi.ForwardToken = handlers.ForwardTokenHeader, handlers.ForwardToken()
 
 	// set certs before other console initialization
 	consoleapi.GlobalRootCAs, consoleapi.GlobalPublicCerts, consoleapi.GlobalTLSCertsManager = globalRootCAs, globalPublicCerts, globalTLSCerts
@@ -734,6 +740,9 @@ func serverHandleEarlyEnvVars() {
 
 func serverHandleEnvVars() {
 	var err error
+	if err = handlers.SetTrustedProxies(env.Get(handlers.EnvTrustedProxies, "")); err != nil {
+		logger.Fatal(err, "Invalid ONEBUCKET_API_TRUSTED_PROXIES value in environment variable")
+	}
 	if globalBrowserEnabled {
 		if redirectURL := env.Get(config.EnvBrowserRedirectURL, ""); redirectURL != "" {
 			u, err := xnet.ParseHTTPURL(redirectURL)

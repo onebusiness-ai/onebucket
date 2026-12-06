@@ -518,6 +518,16 @@ var (
 	forRegex = regexp.MustCompile(`(?i)(?:for=)([^(;|,| )]+)(.*)`)
 )
 
+// SourceIPFunc, when set by the embedding server, decides the client address
+// of a request. The server sets it so that forwarding headers are believed
+// only from proxies the operator trusts; without it they are always believed.
+var SourceIPFunc func(r *http.Request) string
+
+// ForwardTokenHeader and ForwardToken, when set by the embedding server, are
+// sent with every request the console makes on behalf of a client, so the
+// server can tell that the X-Forwarded-For header on it is the console's.
+var ForwardTokenHeader, ForwardToken string
+
 // getSourceIPFromHeaders retrieves the IP from the X-Forwarded-For, X-Real-IP
 // and RFC7239 Forwarded headers (in that order)
 func getSourceIPFromHeaders(r *http.Request) string {
@@ -556,6 +566,9 @@ func getSourceIPFromHeaders(r *http.Request) string {
 // and falls back to r.RemoteAddr when necessary.
 // however returns without bracketing.
 func getClientIP(r *http.Request) string {
+	if SourceIPFunc != nil {
+		return SourceIPFunc(r)
+	}
 	addr := getSourceIPFromHeaders(r)
 	if addr == "" {
 		addr = r.RemoteAddr

@@ -33,6 +33,7 @@ import (
 	"github.com/minio/madmin-go/v3"
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
+	"github.com/minio/minio/internal/handlers"
 	xioutil "github.com/minio/minio/internal/ioutil"
 	"github.com/minio/pkg/v3/mimedb"
 	"github.com/pkg/sftp"
@@ -112,6 +113,8 @@ type forwardForTransport struct {
 
 func (f forwardForTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 	r.Header.Set("X-Forwarded-For", f.fwd)
+	// Proves to the S3 handlers that this process set the header.
+	r.Header.Set(handlers.ForwardTokenHeader, handlers.ForwardToken())
 	return f.tr.RoundTrip(r)
 }
 

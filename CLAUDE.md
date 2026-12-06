@@ -26,6 +26,10 @@ Project goals: full S3 compatibility, a complete admin UI built into the product
 
 The product version is semantic (`MAJOR.MINOR.PATCH`) and lives in the `VERSION` file at the repository root; it is stamped into the binary as `cmd.SemVer`, used for image tags (`make docker`, `make docker-mc`) and mirrored in the Helm chart's `version`, `appVersion` and default image tags. Git tags are `vX.Y.Z`. The binary also still carries an upstream-style `RELEASE.<commit timestamp>` tag (`cmd.ReleaseTag`), because clients and the admin API parse that form; release builds set `ONEBUCKET_RELEASE=RELEASE` when generating ldflags, otherwise the tag is `DEVELOPMENT.<timestamp>`.
 
+## Release workflow
+
+Work for the next version happens on a branch named `release-X.Y.Z`, created right after the previous release with `VERSION` and the chart's `version`/`appVersion` already bumped. To release: run `make regression` and require a passing report, set the chart's default image tags to the new version, add the release to `CHANGELOG.md` (security fixes and changes in behaviour), merge to `main`, tag `vX.Y.Z`, push, and publish the `onebusinessai/onebucket` and `onebusinessai/mc` images as `X.Y.Z` and `latest` for `linux/amd64` and `linux/arm64`. Then run `regression/run.sh --image onebusinessai/onebucket:X.Y.Z --publish X.Y.Z`, add the report to the table in `regression/releases/README.md` and commit it (it describes the published image, so it lands just after the tag). Then start the next branch. When a change alters behaviour described under `docs/`, update that page in the same change.
+
 ## Commands
 
 Go 1.24+ is required (`go.mod` pins toolchain `go1.24.8`; newer local toolchains work).
@@ -41,6 +45,9 @@ make check-gen                     # regenerate code and fail if generated files
 go test -tags kqueue,dev ./internal/config/...
 go test -tags kqueue,dev ./cmd -run 'TestXLStorage' -count=1
 make test                          # lint + build + every unit test (slow)
+
+# End-to-end regression suite (Docker only; about 15 minutes after the first build)
+make regression                    # or: cd regression && ./run.sh [--skip-bench] [--only "pytest -k expr"] [--keep]
 
 # Run locally
 ONEBUCKET_ROOT_USER=obadmin ONEBUCKET_ROOT_PASSWORD=change-me-long-password \
@@ -59,6 +66,7 @@ After changing any struct that has a `_gen.go` sibling (msgp serialisation, 36 g
 - `internal/` holds supporting packages: `config/` (every config subsystem and its env/KV parsing), `grid/` (internode RPC), `dsync/` (distributed locks), `event/target/` (notification targets), `kms/`, `crypto/`, `bucket/` (lifecycle, replication, object lock, versioning, policy types), `s3select/`, `logger/`, `http/`, `hash/`.
 - `modules/` contains every MinIO-owned Go module the server uses (console, madmin-go, pkg, minio-go, mc, kms-go, cli, mux, sio and others), wired through `replace` directives in the root `go.mod`. They keep their original module paths and are edited in place. See `modules/README.md` for versions and licences. Third-party modules still come from the Go proxy.
 - `assets/logo/` holds the OneBucket logo sources: `onebucket-mark*.svg` (icon) and `onebucket-logo*.svg` (icon plus wordmark), each with a `-dark` variant for dark backgrounds. They follow the OneBusiness logo's style (four colour bands with thick dark outlines). Markdown pages embed them with a `<picture>` block; the console keeps its own copies because the web app cannot import from outside its folder.
+- `regression/` is the end-to-end suite: `docker-compose.yml` (4-node cluster behind nginx, a second site started the legacy way, OpenLDAP and Dex with a server each), `tests/` (pytest with boto3 and `mc`, one file per feature area), `bench/` (a Go load generator in the root module, using the vendored `minio-go`), and `report/generate.py`, which writes `regression/reports/REPORT.md` (ignored by git). A test for a weakness that is known and not fixed is marked `@pytest.mark.known_issue(...)`: it is reported, and does not fail the run. Features the suite does not cover are listed in `NOT_COVERED` in `report/generate.py`; keep that list truthful. See `regression/README.md`.
 - `docs/` is a mix of user documentation, config examples, debugging tools (`docs/debugging/`, built by `make build-debugging`) and integration test scripts.
 - The chart is `helm/onebucket` (not yet rendered or linted with `helm`). `.github/workflows/` is still upstream's CI and has not been adapted: it triggers on `master` and pulls upstream images. `docs/screenshots/` still holds images with the MinIO logo that need replacing.
 

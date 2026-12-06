@@ -28,7 +28,10 @@ type ConsoleTransport struct {
 func (t *ConsoleTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if t.ClientIP != "" {
 		// Do not set an empty x-forwarded-for
-		req.Header.Add(xForwardedFor, t.ClientIP)
+		req.Header.Set(xForwardedFor, t.ClientIP)
+		if ForwardTokenHeader != "" {
+			req.Header.Set(ForwardTokenHeader, ForwardToken)
+		}
 	}
 	return t.Transport.RoundTrip(req)
 }

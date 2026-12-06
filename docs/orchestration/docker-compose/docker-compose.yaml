@@ -17,6 +17,9 @@ x-onebucket-common: &onebucket-common
   # environment:
     # ONEBUCKET_ROOT_USER: admin
     # ONEBUCKET_ROOT_PASSWORD: change-me-to-a-long-secret
+    # To take client addresses (aws:SourceIp, audit logs) from the nginx
+    # service's headers, name the address range of this compose network:
+    # ONEBUCKET_API_TRUSTED_PROXIES: 172.18.0.0/16
   # No container healthcheck is defined: the image contains only the
   # onebucket binary (no mc or curl). Probe /minio/health/live from outside,
   # for example through the nginx service below.

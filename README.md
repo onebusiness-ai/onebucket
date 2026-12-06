@@ -15,9 +15,11 @@ OneBucket is an S3-compatible object storage server, published as a free offerin
 
 ## Status
 
-- **Not yet recommended for production.** OneBucket starts from the last open-source MinIO code, which upstream stopped maintaining. Release 1.0.1 fixes the seven vulnerabilities published against that code during 2026 (listed in the [changelog](CHANGELOG.md)), each with a regression test. The fixes have not had an independent security review, and other weaknesses reported by downstream forks have not all been assessed yet.
-- The current release is **1.0.1**; see the [changelog](CHANGELOG.md). Container images are published on Docker Hub as [`onebusinessai/onebucket`](https://hub.docker.com/r/onebusinessai/onebucket) (server) and [`onebusinessai/mc`](https://hub.docker.com/r/onebusinessai/mc) (client), for `linux/amd64` and `linux/arm64`. There are no pre-built binaries or packages; build those from source as described below.
-- The fork is at an early stage. The documentation under `docs/` and the Helm chart under `helm/` are inherited from upstream and have been renamed and adjusted for OneBucket, but not yet re-tested end to end; the shell test scripts under `docs/` and `buildscripts/` and the CI configuration still use the upstream names.
+- **Security.** OneBucket starts from the last open-source MinIO code, which upstream stopped maintaining. Every vulnerability published against that code during 2026 is fixed, and so is a weakness in the `aws:SourceIp` policy condition found by OneBucket's own testing (see the [changelog](CHANGELOG.md)). Each fix has a regression test.
+- **Production ready.** OneBucket is production ready from release 1.0.2. The evidence: every release must pass the [regression suite](regression/README.md), which tests a 4-node cluster end to end, a node outage and recovery, TLS, and an upgrade from drives written by the last open-source MinIO release; the report of each release is [published](regression/releases/README.md). Know the limits before you rely on it: the fixes have not had an independent security review; one weakness reported by another fork (bucket-level writes authorised through object-level grants) has not yet been assessed; the suite runs for minutes on one machine, so long-running and large-scale behaviour is not tested; and site replication, pool expansion and decommission, TLS between cluster nodes and the Helm chart are not covered. Each report lists what is not covered and the known issues. Test it with your own workload first, and keep backups.
+- **Behind a reverse proxy**, set `ONEBUCKET_API_TRUSTED_PROXIES` (new in 1.0.2); see [Trusted proxies](docs/config/README.md#trusted-proxies).
+- The current release is **1.0.2**; see the [changelog](CHANGELOG.md). Container images are published on Docker Hub as [`onebusinessai/onebucket`](https://hub.docker.com/r/onebusinessai/onebucket) (server) and [`onebusinessai/mc`](https://hub.docker.com/r/onebusinessai/mc) (client), for `linux/amd64` and `linux/arm64`. There are no other pre-built binaries or packages; build those from source as described below.
+- The documentation under `docs/` and the Helm chart under `helm/` are inherited from upstream and have been renamed and adjusted for OneBucket, but not yet re-tested end to end; the shell test scripts under `docs/` and `buildscripts/` and the CI configuration still use the upstream names.
 - OneBucket is provided without warranty and without any support commitment. See [LICENSE](LICENSE).
 
 ## Build from source
@@ -68,7 +70,7 @@ docker run -p 9000:9000 -p 9001:9001 \
   -v onebucket-data:/data \
   -e ONEBUCKET_ROOT_USER=admin \
   -e ONEBUCKET_ROOT_PASSWORD=change-me-to-a-long-secret \
-  onebusinessai/onebucket:1.0.1 server /data --console-address ":9001"
+  onebusinessai/onebucket:1.0.2 server /data --console-address ":9001"
 ```
 
 To build it yourself instead, use the [Dockerfile](Dockerfile): a multi-stage build that compiles `onebucket` from this source tree and does not download any pre-built server binary.
@@ -91,6 +93,7 @@ This repository is a monorepo: it contains everything needed to build the server
 | `Dockerfile`, `dockerscripts/` | Container image build and entrypoint. |
 | `docs/` | Documentation, configuration examples, debugging tools and test scripts. Start with [docs/config/README.md](docs/config/README.md) for server configuration. |
 | `helm/onebucket/` | A Helm chart for Kubernetes. See [helm/onebucket/README.md](helm/onebucket/README.md). |
+| `regression/` | An end-to-end regression and benchmark suite that runs in Docker and writes a Markdown report. See [regression/README.md](regression/README.md). |
 
 Third-party Go dependencies are still fetched by the Go toolchain in the usual way.
 
@@ -124,11 +127,21 @@ Variables that belong to other software keep their names, for example the `MC_*`
 
 OneBucket does not ship its own command-line client. The upstream MinIO Client (`mc`) and the MinIO SDKs (for example `minio-go`) are separate products of MinIO, Inc.; they, and any other S3-compatible client, work against OneBucket. The documentation under `docs/` uses `mc` in its examples. The source of the `mc` version the server was built against is vendored under `modules/mc`.
 
+## Testing a build yourself
+
+The [regression suite](regression/README.md) starts a complete environment in Docker (a 4-node cluster, a second site, LDAP and OpenID Connect providers), tests OneBucket end to end, benchmarks it, and writes one report. It needs only Docker. The report of each release is published under [regression/releases](regression/releases/README.md).
+
+```sh
+cd regression
+./run.sh                                          # build this source tree and test it
+./run.sh --image onebusinessai/onebucket:latest   # test a published image
+```
+
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [PULL_REQUESTS_ETIQUETTE.md](PULL_REQUESTS_ETIQUETTE.md). Participation is covered by the [code of conduct](code_of_conduct.md).
 
-To report a security issue, see [SECURITY.md](SECURITY.md).
+To report a security issue, write to <security@onebusiness.ai>; see [SECURITY.md](SECURITY.md).
 
 ## License and attribution
 
