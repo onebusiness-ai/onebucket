@@ -1,0 +1,212 @@
+# OneBucket regression environment.
+#
+# Start it with ./run.sh, which builds the images, brings the services up in
+# the right order, runs every phase and writes reports/REPORT.md.
+#
+# Every credential in this file is a throwaway value for an isolated test
+# network. Never reuse them.
+
+name: onebucket-regression
+
+x-onebucket: &onebucket
+  image: ${ONEBUCKET_IMAGE:-onebucket-regression:local}
+  build:
+    context: ..
+    dockerfile: Dockerfile
+    args:
+      # Set by run.sh so the binary reports the version and commit it was built from.
+      VERSION: ${ONEBUCKET_BUILD_VERSION:-dev}
+      LDFLAGS: ${ONEBUCKET_BUILD_LDFLAGS:--s -w}
+  restart: "no"
+
+x-cluster-env: &cluster-env
+  ONEBUCKET_ROOT_USER: rootuser
+  ONEBUCKET_ROOT_PASSWORD: regression-root-secret
+  ONEBUCKET_KMS_SECRET_KEY: "regression-key:CHI45B3+GfYeJEFAMxKgtFtZgPdsWTRr6iScS9z4+2k="
+  ONEBUCKET_SCANNER_SPEED: fastest
+  ONEBUCKET_PROMETHEUS_AUTH_TYPE: public
+  ONEBUCKET_NOTIFY_WEBHOOK_ENABLE_REGRESSION: "on"
+  ONEBUCKET_NOTIFY_WEBHOOK_ENDPOINT_REGRESSION: http://webhook:8080/events
+  ONEBUCKET_NOTIFY_WEBHOOK_QUEUE_DIR_REGRESSION: /tmp/events
+
+x-cluster-node: &cluster-node
+  <<: *onebucket
+  command: server http://node{1...4}:9000/data{1...2} --address :9000 --console-address :9001
+  environment: *cluster-env
+  depends_on:
+    - webhook
+
+services:
+  # --- Main target: a distributed cluster of 4 nodes with 2 drives each -----
+  node1:
+    <<: *cluster-node
+    hostname: node1
+    volumes: [node1-data1:/data1, node1-data2:/data2]
+  node2:
+    <<: *cluster-node
+    hostname: node2
+    volumes: [node2-data1:/data1, node2-data2:/data2]
+  node3:
+    <<: *cluster-node
+    hostname: node3
+    volumes: [node3-data1:/data1, node3-data2:/data2]
+  node4:
+    <<: *cluster-node
+    hostname: node4
+    volumes: [node4-data1:/data1, node4-data2:/data2]
+
+  # Load balancer in front of the cluster; the tests and the benchmark use it.
+  lb:
+    image: nginx:1.27-alpine
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on: [node1, node2, node3, node4]
+
+  # --- Second site: single node, configured the upstream (legacy) way -------
+  # It is started as "minio server" with MINIO_* variables on purpose, to
+  # cover the compatibility aliases. It is also the replication and tiering
+  # target, and serves FTP and SFTP.
+  site2:
+    <<: *onebucket
+    hostname: site2
+    command:
+      - minio
+      - server
+      - /data
+      - --address=:9000
+      - --console-address=:9001
+      - --ftp=address=:8021
+      - --ftp=passive-port-range=30000-30010
+      - --sftp=address=:8022
+      - --sftp=ssh-private-key=/keys/id_ed25519
+    environment:
+      MINIO_ROOT_USER: site2admin
+      MINIO_ROOT_PASSWORD: regression-site2-secret
+      MINIO_KMS_SECRET_KEY: "regression-key:CHI45B3+GfYeJEFAMxKgtFtZgPdsWTRr6iScS9z4+2k="
+      MINIO_COMPRESSION_ENABLE: "on"
+      MINIO_COMPRESSION_EXTENSIONS: ".txt,.log,.csv"
+      MINIO_COMPRESSION_MIME_TYPES: "text/*"
+      MINIO_PROMETHEUS_AUTH_TYPE: public
+    volumes:
+      - site2-data:/data
+      - keys:/keys:ro
+    depends_on:
+      keygen:
+        condition: service_completed_successfully
+
+  # --- Identity: LDAP ---------------------------------------------------------
+  openldap:
+    image: osixia/openldap:1.5.0
+    command: --copy-service
+    environment:
+      LDAP_ORGANISATION: Regression
+      LDAP_DOMAIN: example.org
+      LDAP_ADMIN_PASSWORD: regression-ldap-admin
+      LDAP_TLS: "false"
+    volumes:
+      - ./config/ldap/bootstrap.ldif:/container/service/slapd/assets/config/bootstrap/ldif/custom/50-bootstrap.ldif:ro
+
+  ob-ldap:
+    <<: *onebucket
+    hostname: ob-ldap
+    command: server /data --address :9000 --console-address :9001
+    environment:
+      ONEBUCKET_ROOT_USER: rootuser
+      ONEBUCKET_ROOT_PASSWORD: regression-root-secret
+      ONEBUCKET_IDENTITY_LDAP_SERVER_ADDR: openldap:389
+      ONEBUCKET_IDENTITY_LDAP_SERVER_INSECURE: "on"
+      ONEBUCKET_IDENTITY_LDAP_LOOKUP_BIND_DN: cn=admin,dc=example,dc=org
+      ONEBUCKET_IDENTITY_LDAP_LOOKUP_BIND_PASSWORD: regression-ldap-admin
+      ONEBUCKET_IDENTITY_LDAP_USER_DN_SEARCH_BASE_DN: ou=people,dc=example,dc=org
+      ONEBUCKET_IDENTITY_LDAP_USER_DN_SEARCH_FILTER: (uid=%s)
+      ONEBUCKET_IDENTITY_LDAP_GROUP_SEARCH_BASE_DN: ou=groups,dc=example,dc=org
+      ONEBUCKET_IDENTITY_LDAP_GROUP_SEARCH_FILTER: (&(objectclass=groupOfNames)(member=%d))
+    volumes: [ob-ldap-data:/data]
+
+  # --- Identity: OpenID Connect -----------------------------------------------
+  dex:
+    image: ghcr.io/dexidp/dex:v2.41.1
+    command: dex serve /etc/dex/config.yaml
+    volumes:
+      - ./config/dex.yaml:/etc/dex/config.yaml:ro
+
+  ob-oidc:
+    <<: *onebucket
+    hostname: ob-oidc
+    command: server /data --address :9000 --console-address :9001
+    environment:
+      ONEBUCKET_ROOT_USER: rootuser
+      ONEBUCKET_ROOT_PASSWORD: regression-root-secret
+      ONEBUCKET_IDENTITY_OPENID_CONFIG_URL: http://dex:5556/dex/.well-known/openid-configuration
+      ONEBUCKET_IDENTITY_OPENID_CLIENT_ID: onebucket-regression
+      ONEBUCKET_IDENTITY_OPENID_CLIENT_SECRET: regression-oidc-client-secret
+      ONEBUCKET_IDENTITY_OPENID_ROLE_POLICY: readwrite
+      ONEBUCKET_IDENTITY_OPENID_SCOPES: openid,email,profile
+    volumes: [ob-oidc-data:/data]
+
+  # --- Helpers ------------------------------------------------------------------
+  # Receives bucket notifications and lets the tests read them back.
+  webhook:
+    build:
+      context: .
+      dockerfile: runner/Dockerfile
+      args:
+        ONEBUCKET_IMAGE: ${ONEBUCKET_IMAGE:-onebucket-regression:local}
+    image: onebucket-regression-runner:local
+    working_dir: /suite/tests
+    command: python -m lib.webhook
+    volumes: [.:/suite]
+
+  # Writes the SSH host key the SFTP server needs.
+  keygen:
+    image: onebucket-regression-runner:local
+    working_dir: /suite/tests
+    command: python -m lib.keygen /keys
+    volumes: [.:/suite, keys:/keys]
+    depends_on: [webhook]
+
+  # Runs the tests and builds the report. Started by run.sh, not by "up".
+  runner:
+    image: onebucket-regression-runner:local
+    profiles: [tools]
+    working_dir: /suite/tests
+    environment:
+      REGRESSION_PHASE: ${REGRESSION_PHASE:-functional}
+      ONEBUCKET_IMAGE: ${ONEBUCKET_IMAGE:-onebucket-regression:local}
+      REGRESSION_GIT_COMMIT: ${REGRESSION_GIT_COMMIT:-}
+      REGRESSION_GIT_BRANCH: ${REGRESSION_GIT_BRANCH:-}
+      REGRESSION_HOST: ${REGRESSION_HOST:-}
+      REGRESSION_SEMVER: ${REGRESSION_SEMVER:-}
+    volumes: [.:/suite]
+
+  # Load generator. Started by run.sh, not by "up".
+  bench:
+    build:
+      context: ..
+      dockerfile: regression/bench/Dockerfile
+    image: onebucket-regression-bench:local
+    profiles: [tools]
+    environment:
+      BENCH_ENDPOINT: ${BENCH_ENDPOINT:-lb:9000}
+      BENCH_ACCESS_KEY: rootuser
+      BENCH_SECRET_KEY: regression-root-secret
+      BENCH_DURATION: ${BENCH_DURATION:-15s}
+      BENCH_CONCURRENCY: ${BENCH_CONCURRENCY:-16}
+      BENCH_SIZES: ${BENCH_SIZES:-4KiB,1MiB,16MiB}
+      BENCH_MAX_BYTES: ${BENCH_MAX_BYTES:-1GiB}
+      BENCH_OUTPUT: /reports/raw/bench.json
+    volumes: [./reports:/reports]
+
+volumes:
+  node1-data1:
+  node1-data2:
+  node2-data1:
+  node2-data2:
+  node3-data1:
+  node3-data2:
+  node4-data1:
+  node4-data2:
+  site2-data:
+  ob-ldap-data:
+  ob-oidc-data:
+  keys:

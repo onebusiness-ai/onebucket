@@ -92,6 +92,7 @@ This repository is a monorepo: it contains everything needed to build the server
 | `Dockerfile`, `dockerscripts/` | Container image build and entrypoint. |
 | `docs/` | Documentation, configuration examples, debugging tools and test scripts. Start with [docs/config/README.md](docs/config/README.md) for server configuration. |
 | `helm/onebucket/` | A Helm chart for Kubernetes. See [helm/onebucket/README.md](helm/onebucket/README.md). |
+| `regression/` | An end-to-end regression and benchmark suite that runs in Docker and writes a Markdown report. See [regression/README.md](regression/README.md). |
 
 Third-party Go dependencies are still fetched by the Go toolchain in the usual way.
 
@@ -124,6 +125,16 @@ Variables that belong to other software keep their names, for example the `MC_*`
 ### Client tools
 
 OneBucket does not ship its own command-line client. The upstream MinIO Client (`mc`) and the MinIO SDKs (for example `minio-go`) are separate products of MinIO, Inc.; they, and any other S3-compatible client, work against OneBucket. The documentation under `docs/` uses `mc` in its examples. The source of the `mc` version the server was built against is vendored under `modules/mc`.
+
+## Testing a build yourself
+
+The [regression suite](regression/README.md) starts a complete environment in Docker (a 4-node cluster, a second site, LDAP and OpenID Connect providers), tests OneBucket end to end, benchmarks it, and writes one report. It needs only Docker.
+
+```sh
+cd regression
+./run.sh                                          # build this source tree and test it
+./run.sh --image onebusinessai/onebucket:latest   # test a published image
+```
 
 ## Contributing
 

@@ -1,0 +1,7 @@
+pytest==8.3.4
+pytest-timeout==2.3.1
+boto3[crt]==1.35.99
+requests==2.32.3
+paramiko==3.5.0
+PyJWT==2.10.1
+cryptography==44.0.0

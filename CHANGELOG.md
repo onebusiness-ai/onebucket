@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.2 (in development)
+
+### Added
+
+- An end-to-end regression and benchmark suite under `regression/`. It runs in Docker, tests OneBucket from the outside across 28 feature areas, measures throughput and latency, and writes one Markdown report. See [regression/README.md](regression/README.md).
+- A security contact (`security@onebusiness.ai`) and GitHub private vulnerability reporting; see [SECURITY.md](SECURITY.md).
+
+### Known issues found by the regression suite
+
+- The `aws:SourceIp` policy condition trusts the `X-Forwarded-For` header sent by the client, so a client that can reach the server directly can claim any address. Confirmed; not fixed yet.
+- `GetBucketPolicyStatus` answers `IsPublic=false` for buckets that allow anonymous access.
+- Lifecycle rules with `AbortIncompleteMultipartUpload` are rejected.
+
+Object-lock enforcement in multi-object deletes, listed under 1.0.1 as not yet assessed, is now covered by the suite and holds.
+
 ## 1.0.1
 
 Security release. It fixes the vulnerabilities published during 2026 against the last open-source MinIO code, which OneBucket inherited. All users of 1.0.0 should upgrade.

@@ -192,6 +192,9 @@ docker-mc: checks ## builds the mc client docker container from this source tree
 	@echo "Building mc docker image '$(MC_TAG)'"
 	@docker build -q --no-cache --target mc -t $(MC_TAG) . -f Dockerfile
 
+regression: ## runs the end-to-end regression suite and benchmark in Docker, writes regression/reports/REPORT.md
+	@./regression/run.sh
+
 test-resiliency: build
 	@echo "Running resiliency tests"
 	@(DOCKER_COMPOSE_FILE=$(PWD)/docs/resiliency/docker-compose.yaml env bash $(PWD)/docs/resiliency/resiliency-tests.sh)
