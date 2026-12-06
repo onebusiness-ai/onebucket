@@ -177,7 +177,12 @@ func serveWS(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 
-	clientIP := getSourceIPFromHeaders(req)
+	var clientIP string
+	if SourceIPFunc != nil {
+		clientIP = SourceIPFunc(req)
+	} else {
+		clientIP = getSourceIPFromHeaders(req)
+	}
 	if clientIP == "" {
 		if ip, _, err := net.SplitHostPort(conn.RemoteAddr().String()); err == nil {
 			clientIP = ip

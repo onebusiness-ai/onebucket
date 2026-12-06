@@ -61,6 +61,8 @@ func ToEntry(w http.ResponseWriter, r *http.Request, reqClaims map[string]any, d
 	for k, v := range r.Header {
 		reqHeader[k] = strings.Join(v, ",")
 	}
+	// A process secret (handlers.ForwardTokenHeader); never sent to audit targets.
+	delete(reqHeader, "X-Onebucket-Forward-Token")
 	entry.ReqHeader = reqHeader
 
 	wh := w.Header()

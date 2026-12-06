@@ -352,6 +352,24 @@ export ONEBUCKET_DOMAIN=sub1.mydomain.com,sub2.mydomain.com
 onebucket server /data
 ```
 
+### Trusted proxies
+
+When OneBucket runs behind a reverse proxy or load balancer, name the proxy in `ONEBUCKET_API_TRUSTED_PROXIES`: a comma-separated list of IP addresses and CIDR ranges.
+
+```sh
+export ONEBUCKET_API_TRUSTED_PROXIES=10.0.0.5,192.168.10.0/24
+onebucket server /data
+```
+
+The client address of a request is used by the `aws:SourceIp` policy condition, in audit logs and in bucket notifications. OneBucket takes it from the `X-Forwarded-For`, `X-Real-IP` and `Forwarded` headers only when the request arrives from a trusted proxy. From any other peer these headers are ignored and the address of the connection is used, because a client can set them to any value.
+
+- By default no proxy is trusted. Behind a proxy, every request then appears to come from the proxy's address until this variable is set.
+- List only proxies you control, and make sure clients cannot reach the server except through them, or list every address that may connect directly.
+- In `X-Forwarded-For`, the client is the rightmost address that is not itself a trusted proxy, so an entry added by the client is not believed. The proxy must append the address it received the request from (nginx: `proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;`).
+- Requests made through the embedded console, FTP and SFTP carry the address of the console, FTP or SFTP client. Put the console's own proxy in the same list.
+
+This differs from upstream MinIO, which believed these headers from any client.
+
 ## Explore Further
 
 * [OneBucket Quickstart Guide](../../README.md)

@@ -540,6 +540,7 @@ var (
 // dump the request into a string in JSON format.
 func dumpRequest(r *http.Request) string {
 	header := r.Header.Clone()
+	header.Del(handlers.ForwardTokenHeader)
 	header.Set("Host", r.Host)
 	// Replace all '%' to '%%' so that printer format parser
 	// to ignore URL encoded values.

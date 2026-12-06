@@ -101,6 +101,7 @@ func httpTracerMiddleware(h http.Handler) http.Handler {
 
 		// Calculate input body size with headers
 		reqHeaders := r.Header.Clone()
+		reqHeaders.Del(handlers.ForwardTokenHeader) // a process secret, not for traces
 		reqHeaders.Set("Host", r.Host)
 		if len(r.TransferEncoding) == 0 {
 			reqHeaders.Set("Content-Length", strconv.Itoa(int(r.ContentLength)))

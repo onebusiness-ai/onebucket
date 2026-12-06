@@ -259,7 +259,7 @@ Following example shows LDAP users full programmatic access to a LDAP user-speci
 - `aws:EpochTime` - This is the date in epoch or Unix time, for use with date/time conditions.
 - `aws:PrincipalType` - This value indicates whether the principal is an account (Root credential), user (OneBucket user), or assumed role (STS)
 - `aws:SecureTransport` - This is a Boolean value that represents whether the request was sent over TLS.
-- `aws:SourceIp` - This is the requester's IP address, for use with IP address conditions. If running behind Nginx like proxies, OneBucket preserve's the source IP.
+- `aws:SourceIp` - This is the requester's IP address, for use with IP address conditions. Behind a reverse proxy, this is the client's address only when the proxy is listed in `ONEBUCKET_API_TRUSTED_PROXIES`; forwarding headers from any other peer are ignored. See [Trusted proxies](../config/README.md#trusted-proxies).
 
 ```
 {
