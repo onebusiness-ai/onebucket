@@ -15,7 +15,7 @@ With Compose, you use a Compose file to configure OneBucket services. Then, usin
 
 * Familiarity with [Docker Compose](https://docs.docker.com/compose/overview/).
 * Docker installed on your machine. Download the relevant installer from [here](https://www.docker.com/community-edition#/download).
-* A clone of this repository. Until the first release the OneBucket image (`onebusinessai/onebucket` on Docker Hub) is not published yet, so the Compose file builds the image from the source tree.
+* A clone of this repository. The Compose file builds the image from the source tree; the same image is published on Docker Hub as `onebusinessai/onebucket`.
 
 ## 2. Run Distributed OneBucket on Docker Compose
 

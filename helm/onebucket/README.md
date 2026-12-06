@@ -11,7 +11,7 @@ This chart deploys [OneBucket](../../README.md), an S3-compatible object storage
 
 | IMPORTANT |
 | -------------------------- |
-| This chart is inherited from the upstream community chart and has been renamed for OneBucket. It is provided without any support commitment. There is no published chart repository: you install the chart from a clone of the source repository. Until the first OneBucket release the default images are not on Docker Hub yet, so build them yourself as described below. |
+| This chart is inherited from the upstream community chart and has been renamed for OneBucket. It is provided without any support commitment. There is no published chart repository: you install the chart from a clone of the source repository. The default images are published on Docker Hub; you can also build your own as described below. |
 
 ## Prerequisites
 

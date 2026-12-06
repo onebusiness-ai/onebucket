@@ -13,7 +13,7 @@ OneBucket is a distributed object storage server. Each server pod needs stable n
 
 This repository contains a Helm chart for deploying OneBucket in standalone or distributed mode. Refer to the [OneBucket Helm chart documentation](../../../helm/onebucket/README.md) for details.
 
-OneBucket has no chart repository, and until the first release its images (`onebusinessai/onebucket` and `onebusinessai/mc` on Docker Hub) are not published yet. Build the image from this repository (`docker build -t onebucket .`), push it to a registry your cluster can pull from, and install the chart from the `helm/onebucket` directory of your clone.
+OneBucket has no chart repository: install the chart from the `helm/onebucket` directory of your clone. It uses the images published on Docker Hub (`onebusinessai/onebucket` and `onebusinessai/mc`) by default.
 
 There is no OneBucket operator. The MinIO Operator is a separate upstream product that deploys upstream MinIO images; it is not part of OneBucket.
 

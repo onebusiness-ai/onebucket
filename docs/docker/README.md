@@ -7,7 +7,7 @@
 
 # OneBucket Docker Quickstart Guide
 
-Until the first release the OneBucket image (`onebusinessai/onebucket` on Docker Hub) is not published yet. The examples below use an image that you build yourself from this repository.
+The OneBucket image is published on Docker Hub as `onebusinessai/onebucket`. The examples below use an image named `onebucket` that you build yourself from this repository; to use the published image instead, replace `onebucket` with `onebusinessai/onebucket:1.0.0`.
 
 ## Prerequisites
 
