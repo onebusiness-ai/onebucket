@@ -1,6 +1,8 @@
 # Changelog
 
-## 1.0.2 (in development)
+## 1.0.2
+
+OneBucket is declared production ready with this release; see the status section of the [README](README.md) for the evidence and the limits.
 
 ### Security fixes
 

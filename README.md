@@ -16,10 +16,10 @@ OneBucket is an S3-compatible object storage server, published as a free offerin
 ## Status
 
 - **Security.** OneBucket starts from the last open-source MinIO code, which upstream stopped maintaining. Every vulnerability published against that code during 2026 is fixed, and so is a weakness in the `aws:SourceIp` policy condition found by OneBucket's own testing (see the [changelog](CHANGELOG.md)). Each fix has a regression test.
-- **Production readiness.** The maintainers consider OneBucket ready for production use from release 1.0.2, on this evidence: every release must pass the [regression suite](regression/README.md), which tests a 4-node cluster end to end, a node outage and recovery, TLS, and an upgrade from drives written by the last open-source MinIO release; the report of each release is [published](regression/releases/README.md). Know the limits before you rely on it: the fixes have not had an independent security review; one weakness reported by another fork (bucket-level writes authorised through object-level grants) has not yet been assessed; the suite runs for minutes on one machine, so long-running and large-scale behaviour is not tested; and site replication, pool expansion and decommission, TLS between cluster nodes and the Helm chart are not covered. Each report lists what is not covered and the known issues. Test it with your own workload first, and keep backups.
+- **Production ready.** OneBucket is production ready from release 1.0.2. The evidence: every release must pass the [regression suite](regression/README.md), which tests a 4-node cluster end to end, a node outage and recovery, TLS, and an upgrade from drives written by the last open-source MinIO release; the report of each release is [published](regression/releases/README.md). Know the limits before you rely on it: the fixes have not had an independent security review; one weakness reported by another fork (bucket-level writes authorised through object-level grants) has not yet been assessed; the suite runs for minutes on one machine, so long-running and large-scale behaviour is not tested; and site replication, pool expansion and decommission, TLS between cluster nodes and the Helm chart are not covered. Each report lists what is not covered and the known issues. Test it with your own workload first, and keep backups.
 - **Behind a reverse proxy**, set `ONEBUCKET_API_TRUSTED_PROXIES` (new in 1.0.2); see [Trusted proxies](docs/config/README.md#trusted-proxies).
-- The current release is **1.0.1**; see the [changelog](CHANGELOG.md). Container images are published on Docker Hub as [`onebusinessai/onebucket`](https://hub.docker.com/r/onebusinessai/onebucket) (server) and [`onebusinessai/mc`](https://hub.docker.com/r/onebusinessai/mc) (client), for `linux/amd64` and `linux/arm64`. There are no other pre-built binaries or packages; build those from source as described below.
-- The fork is at an early stage. The documentation under `docs/` and the Helm chart under `helm/` are inherited from upstream and have been renamed and adjusted for OneBucket, but not yet re-tested end to end; the shell test scripts under `docs/` and `buildscripts/` and the CI configuration still use the upstream names.
+- The current release is **1.0.2**; see the [changelog](CHANGELOG.md). Container images are published on Docker Hub as [`onebusinessai/onebucket`](https://hub.docker.com/r/onebusinessai/onebucket) (server) and [`onebusinessai/mc`](https://hub.docker.com/r/onebusinessai/mc) (client), for `linux/amd64` and `linux/arm64`. There are no other pre-built binaries or packages; build those from source as described below.
+- The documentation under `docs/` and the Helm chart under `helm/` are inherited from upstream and have been renamed and adjusted for OneBucket, but not yet re-tested end to end; the shell test scripts under `docs/` and `buildscripts/` and the CI configuration still use the upstream names.
 - OneBucket is provided without warranty and without any support commitment. See [LICENSE](LICENSE).
 
 ## Build from source
@@ -70,7 +70,7 @@ docker run -p 9000:9000 -p 9001:9001 \
   -v onebucket-data:/data \
   -e ONEBUCKET_ROOT_USER=admin \
   -e ONEBUCKET_ROOT_PASSWORD=change-me-to-a-long-secret \
-  onebusinessai/onebucket:1.0.1 server /data --console-address ":9001"
+  onebusinessai/onebucket:1.0.2 server /data --console-address ":9001"
 ```
 
 To build it yourself instead, use the [Dockerfile](Dockerfile): a multi-stage build that compiles `onebucket` from this source tree and does not download any pre-built server binary.
