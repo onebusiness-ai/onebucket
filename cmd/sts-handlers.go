@@ -690,10 +690,23 @@ func (sts *stsAPIHandlers) AssumeRoleWithLDAPIdentity(w http.ResponseWriter, r *
 		return
 	}
 
+	// Failed attempts are counted per client address and per client address
+	// and username; once over the limit, further attempts are refused without
+	// contacting the LDAP server until the window has passed.
+	limitKeys := ldapAuthLimitKeys(r, ldapUsername)
+	if globalLDAPAuthLimiter.blocked(limitKeys...) {
+		writeSTSErrorResponse(ctx, w, ErrSTSTooManyRequests, nil)
+		return
+	}
+
 	lookupResult, groupDistNames, err := globalIAMSys.LDAPConfig.Bind(ldapUsername, ldapPassword)
 	if err != nil {
-		err = fmt.Errorf("LDAP server error: %w", err)
-		writeSTSErrorResponse(ctx, w, ErrSTSInvalidParameterValue, err)
+		globalLDAPAuthLimiter.failed(limitKeys...)
+		// The cause (unknown user, wrong password, directory error) is
+		// logged and not returned: a different message for each would let
+		// a caller find out which usernames exist (CVE-2026-33419).
+		stsLogIf(ctx, fmt.Errorf("LDAP authentication failed: %w", err), logger.WarningKind)
+		writeSTSErrorResponse(ctx, w, ErrSTSInvalidParameterValue, errors.New("LDAP authentication failed: invalid username or password, or the directory could not be reached"))
 		return
 	}
 	ldapUserDN := lookupResult.NormDN

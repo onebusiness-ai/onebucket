@@ -86,6 +86,7 @@ const (
 	ErrSTSIAMNotInitialized
 	ErrSTSUpstreamError
 	ErrSTSInternalError
+	ErrSTSTooManyRequests
 )
 
 type stsErrorCodeMap map[STSErrorCode]STSError
@@ -165,6 +166,11 @@ var stsErrCodes = stsErrorCodeMap{
 		Code:           "InternalError",
 		Description:    "An upstream service required for this operation failed - please try again or contact an administrator.",
 		HTTPStatusCode: http.StatusInternalServerError,
+	},
+	ErrSTSTooManyRequests: {
+		Code:           "TooManyRequests",
+		Description:    "Too many failed authentication attempts, try again later.",
+		HTTPStatusCode: http.StatusTooManyRequests,
 	},
 	ErrSTSInternalError: {
 		Code:           "InternalError",

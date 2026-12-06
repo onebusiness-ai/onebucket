@@ -15,8 +15,8 @@ OneBucket is an S3-compatible object storage server, published as a free offerin
 
 ## Status
 
-- **Not yet recommended for production.** OneBucket starts from the last open-source MinIO code, which upstream stopped maintaining. Several security vulnerabilities were published against that code during 2026 and never fixed upstream; they have not yet been audited or fixed here. Reviewing and fixing them is the project's first priority.
-- The current release is **1.0.0**. Container images are published on Docker Hub as [`onebusinessai/onebucket`](https://hub.docker.com/r/onebusinessai/onebucket) (server) and [`onebusinessai/mc`](https://hub.docker.com/r/onebusinessai/mc) (client), for `linux/amd64` and `linux/arm64`. There are no pre-built binaries or packages; build those from source as described below.
+- **Not yet recommended for production.** OneBucket starts from the last open-source MinIO code, which upstream stopped maintaining. Release 1.0.1 fixes the seven vulnerabilities published against that code during 2026 (listed in the [changelog](CHANGELOG.md)), each with a regression test. The fixes have not had an independent security review, and other weaknesses reported by downstream forks have not all been assessed yet.
+- The current release is **1.0.1**; see the [changelog](CHANGELOG.md). Container images are published on Docker Hub as [`onebusinessai/onebucket`](https://hub.docker.com/r/onebusinessai/onebucket) (server) and [`onebusinessai/mc`](https://hub.docker.com/r/onebusinessai/mc) (client), for `linux/amd64` and `linux/arm64`. There are no pre-built binaries or packages; build those from source as described below.
 - The fork is at an early stage. The documentation under `docs/` and the Helm chart under `helm/` are inherited from upstream and have been renamed and adjusted for OneBucket, but not yet re-tested end to end; the shell test scripts under `docs/` and `buildscripts/` and the CI configuration still use the upstream names.
 - OneBucket is provided without warranty and without any support commitment. See [LICENSE](LICENSE).
 
@@ -68,7 +68,7 @@ docker run -p 9000:9000 -p 9001:9001 \
   -v onebucket-data:/data \
   -e ONEBUCKET_ROOT_USER=admin \
   -e ONEBUCKET_ROOT_PASSWORD=change-me-to-a-long-secret \
-  onebusinessai/onebucket:1.0.0 server /data --console-address ":9001"
+  onebusinessai/onebucket:1.0.1 server /data --console-address ":9001"
 ```
 
 To build it yourself instead, use the [Dockerfile](Dockerfile): a multi-stage build that compiles `onebucket` from this source tree and does not download any pre-built server binary.

@@ -79,9 +79,6 @@ func (r *Config) PopulatePublicKey(arn arn.ARN) error {
 		return nil
 	}
 
-	// Add client secret for the client ID for HMAC based signature.
-	r.pubKeys.add(pCfg.ClientID, []byte(pCfg.ClientSecret))
-
 	client := &http.Client{
 		Transport: r.transport,
 	}
@@ -134,11 +131,15 @@ const (
 
 // Validate - validates the id_token.
 func (r *Config) Validate(ctx context.Context, arn arn.ARN, token, accessToken, dsecs string, claims map[string]any) error {
+	// Only asymmetric signatures, verified with the provider's published
+	// keys, are accepted. HMAC signatures keyed with the client secret are
+	// not: the client secret is shared with every relying party and is often
+	// empty, so it cannot prove that the provider issued a token
+	// (CVE-2026-33322).
 	jp := new(jwtgo.Parser)
 	jp.ValidMethods = []string{
 		"RS256", "RS384", "RS512",
 		"ES256", "ES384", "ES512",
-		"HS256", "HS384", "HS512",
 		"RS3256", "RS3384", "RS3512",
 		"ES3256", "ES3384", "ES3512",
 	}
@@ -151,6 +152,12 @@ func (r *Config) Validate(ctx context.Context, arn arn.ARN, token, accessToken, 
 		pubkey := r.pubKeys.get(kid)
 		if pubkey == nil {
 			return nil, fmt.Errorf("No public key found for kid %s", kid)
+		}
+		if _, symmetric := pubkey.([]byte); symmetric {
+			return nil, fmt.Errorf("No public key found for kid %s", kid)
+		}
+		if _, hmac := jwtToken.Method.(*jwtgo.SigningMethodHMAC); hmac {
+			return nil, fmt.Errorf("Signing method %s is not supported", jwtToken.Method.Alg())
 		}
 		return pubkey, nil
 	}
@@ -168,7 +175,7 @@ func (r *Config) Validate(ctx context.Context, arn arn.ARN, token, accessToken, 
 		if err = r.PopulatePublicKey(arn); err != nil {
 			return err
 		}
-		jwtToken, err = jwtgo.ParseWithClaims(token, &mclaims, keyFuncCallback)
+		jwtToken, err = jp.ParseWithClaims(token, &mclaims, keyFuncCallback)
 		if err != nil {
 			return err
 		}

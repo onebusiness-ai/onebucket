@@ -1254,7 +1254,7 @@ func (api objectAPIHandlers) PostPolicyBucketHandler(w http.ResponseWriter, r *h
 
 	// Extract metadata to be saved from received Form.
 	metadata := make(map[string]string)
-	err = extractMetadataFromMime(ctx, textproto.MIMEHeader(formValues), metadata)
+	err = extractMetadataFromMime(ctx, textproto.MIMEHeader(formValues), metadata, false)
 	if err != nil {
 		writeErrorResponse(ctx, w, toAPIError(ctx, err), r.URL)
 		return

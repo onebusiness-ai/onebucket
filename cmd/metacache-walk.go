@@ -407,6 +407,9 @@ func (s *xlStorage) WalkDir(ctx context.Context, opts WalkDirOptions, wr io.Writ
 }
 
 func (p *xlStorageDiskIDCheck) WalkDir(ctx context.Context, opts WalkDirOptions, wr io.Writer) (err error) {
+	if hasPathTraversal(opts.Bucket, opts.BaseDir, opts.FilterPrefix, opts.ForwardTo) {
+		return errInvalidArgument
+	}
 	if err := p.checkID(opts.DiskID); err != nil {
 		return err
 	}

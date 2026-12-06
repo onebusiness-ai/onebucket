@@ -24,6 +24,8 @@ import (
 	"io"
 	"net/http"
 	"strings"
+
+	xhttp "github.com/minio/minio/internal/http"
 )
 
 // newUnsignedV4ChunkedReader returns a new s3UnsignedChunkedReader that translates the data read from r
@@ -259,4 +261,13 @@ func (cr *s3UnsignedChunkedReader) readTrailers() error {
 		return io.ErrUnexpectedEOF
 	}
 	return nil
+}
+
+// unsignedTrailerHasCredentials reports whether an unsigned-trailer upload
+// names an access key, in the Authorization header or in the X-Amz-Credential
+// query parameter. isPutActionAllowed authorises the request as that key from
+// either place, so the signature must be verified whenever one is present;
+// only a request with neither is anonymous (CVE-2026-40344, CVE-2026-41145).
+func unsignedTrailerHasCredentials(r *http.Request) bool {
+	return r.Header.Get(xhttp.Authorization) != "" || r.Form.Get(xhttp.AmzCredential) != "" || r.URL.Query().Get(xhttp.AmzCredential) != ""
 }

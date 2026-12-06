@@ -19,6 +19,8 @@ package openid
 
 import (
 	"bytes"
+	"crypto/rand"
+	"crypto/rsa"
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
@@ -145,9 +147,37 @@ func TestJWTHMACType(t *testing.T) {
 		},
 	}
 
+	// A token signed with the client secret must be rejected, even when the
+	// secret is registered as a key (CVE-2026-33322).
 	var claims jwtgo.MapClaims
-	if err = cfg.Validate(t.Context(), DummyRoleARN, token, "", "", claims); err != nil {
+	if err = cfg.Validate(t.Context(), DummyRoleARN, token, "", "", claims); err == nil {
+		t.Fatal("token signed with HMAC and the client secret was accepted")
+	}
+
+	// The same claims signed by the provider's RSA key are accepted, and an
+	// HMAC token that uses the RSA key's kid is not.
+	rsaKey, err := rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
 		t.Fatal(err)
+	}
+	cfg.pubKeys.add("rsa-kid", &rsaKey.PublicKey)
+	rsaToken := jwtgo.NewWithClaims(jwtgo.SigningMethodRS256, jwt.Claims)
+	rsaToken.Header["kid"] = "rsa-kid"
+	signed, err := rsaToken.SignedString(rsaKey)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = cfg.Validate(t.Context(), DummyRoleARN, signed, "", "", jwtgo.MapClaims{}); err != nil {
+		t.Fatalf("token signed with the provider key was rejected: %v", err)
+	}
+	hmacToken := jwtgo.NewWithClaims(jwtgo.SigningMethodHS256, jwt.Claims)
+	hmacToken.Header["kid"] = "rsa-kid"
+	signed, err = hmacToken.SignedString([]byte(provider.ClientSecret))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err = cfg.Validate(t.Context(), DummyRoleARN, signed, "", "", jwtgo.MapClaims{}); err == nil {
+		t.Fatal("HMAC token naming an RSA key was accepted")
 	}
 }
 

@@ -20,6 +20,7 @@ package csv
 import (
 	"bufio"
 	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"runtime"
@@ -139,11 +140,28 @@ func (r *Reader) nextSplit(skip int, dst []byte) ([]byte, error) {
 			return dst, io.EOF
 		}
 	}
-	// Read until next line.
-	in, err := r.buf.ReadBytes('\n')
-	dst = append(dst, in...)
-	return dst, err
+	// Read until next line, without buffering more than csvMaxLineSize of
+	// it: input with no newline would otherwise be read into memory whole
+	// (CVE-2026-39414).
+	lineLen := 0
+	for {
+		in, err := r.buf.ReadSlice('\n')
+		lineLen += len(in)
+		if lineLen > csvMaxLineSize {
+			return dst, errCSVParsingError(errLineTooLong)
+		}
+		dst = append(dst, in...)
+		if err != bufio.ErrBufferFull {
+			return dst, err
+		}
+	}
 }
+
+// csvMaxLineSize is the most data read while looking for the newline that
+// ends a block. A single record, including quoted newlines, cannot be longer.
+const csvMaxLineSize = 1 << 20
+
+var errLineTooLong = errors.New("csv: no record delimiter found within the maximum record size")
 
 // csvSplitSize is the size of each block.
 // Blocks will read this much and find the first following newline.

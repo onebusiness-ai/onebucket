@@ -341,6 +341,9 @@ func (p *xlStorageDiskIDCheck) DiskInfo(ctx context.Context, opts DiskInfoOption
 }
 
 func (p *xlStorageDiskIDCheck) MakeVolBulk(ctx context.Context, volumes ...string) (err error) {
+	if hasPathTraversal(volumes...) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricMakeVolBulk, volumes...)
 	if err != nil {
 		return err
@@ -352,6 +355,9 @@ func (p *xlStorageDiskIDCheck) MakeVolBulk(ctx context.Context, volumes ...strin
 }
 
 func (p *xlStorageDiskIDCheck) MakeVol(ctx context.Context, volume string) (err error) {
+	if hasPathTraversal(volume) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricMakeVol, volume)
 	if err != nil {
 		return err
@@ -373,6 +379,9 @@ func (p *xlStorageDiskIDCheck) ListVols(ctx context.Context) (vi []VolInfo, err 
 }
 
 func (p *xlStorageDiskIDCheck) StatVol(ctx context.Context, volume string) (vol VolInfo, err error) {
+	if hasPathTraversal(volume) {
+		return vol, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricStatVol, volume)
 	if err != nil {
 		return vol, err
@@ -385,6 +394,9 @@ func (p *xlStorageDiskIDCheck) StatVol(ctx context.Context, volume string) (vol 
 }
 
 func (p *xlStorageDiskIDCheck) DeleteVol(ctx context.Context, volume string, forceDelete bool) (err error) {
+	if hasPathTraversal(volume) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricDeleteVol, volume)
 	if err != nil {
 		return err
@@ -396,6 +408,9 @@ func (p *xlStorageDiskIDCheck) DeleteVol(ctx context.Context, volume string, for
 }
 
 func (p *xlStorageDiskIDCheck) ListDir(ctx context.Context, origvolume, volume, dirPath string, count int) (s []string, err error) {
+	if hasPathTraversal(origvolume, volume, dirPath) {
+		return nil, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricListDir, volume, dirPath)
 	if err != nil {
 		return nil, err
@@ -407,6 +422,9 @@ func (p *xlStorageDiskIDCheck) ListDir(ctx context.Context, origvolume, volume, 
 
 // Legacy API - does not have any deadlines
 func (p *xlStorageDiskIDCheck) ReadFile(ctx context.Context, volume string, path string, offset int64, buf []byte, verifier *BitrotVerifier) (n int64, err error) {
+	if hasPathTraversal(volume, path) {
+		return 0, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricReadFile, volume, path)
 	if err != nil {
 		return 0, err
@@ -422,6 +440,9 @@ func (p *xlStorageDiskIDCheck) ReadFile(ctx context.Context, volume string, path
 
 // Legacy API - does not have any deadlines
 func (p *xlStorageDiskIDCheck) AppendFile(ctx context.Context, volume string, path string, buf []byte) (err error) {
+	if hasPathTraversal(volume, path) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricAppendFile, volume, path)
 	if err != nil {
 		return err
@@ -435,6 +456,9 @@ func (p *xlStorageDiskIDCheck) AppendFile(ctx context.Context, volume string, pa
 }
 
 func (p *xlStorageDiskIDCheck) CreateFile(ctx context.Context, origvolume, volume, path string, size int64, reader io.Reader) (err error) {
+	if hasPathTraversal(origvolume, volume, path) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricCreateFile, volume, path)
 	if err != nil {
 		return err
@@ -445,6 +469,9 @@ func (p *xlStorageDiskIDCheck) CreateFile(ctx context.Context, origvolume, volum
 }
 
 func (p *xlStorageDiskIDCheck) ReadFileStream(ctx context.Context, volume, path string, offset, length int64) (io.ReadCloser, error) {
+	if hasPathTraversal(volume, path) {
+		return nil, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricReadFileStream, volume, path)
 	if err != nil {
 		return nil, err
@@ -457,6 +484,9 @@ func (p *xlStorageDiskIDCheck) ReadFileStream(ctx context.Context, volume, path 
 }
 
 func (p *xlStorageDiskIDCheck) RenamePart(ctx context.Context, srcVolume, srcPath, dstVolume, dstPath string, meta []byte, skipParent string) (err error) {
+	if hasPathTraversal(srcVolume, srcPath, dstVolume, dstPath, skipParent) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricRenamePart, srcVolume, srcPath, dstVolume, dstPath)
 	if err != nil {
 		return err
@@ -470,6 +500,9 @@ func (p *xlStorageDiskIDCheck) RenamePart(ctx context.Context, srcVolume, srcPat
 }
 
 func (p *xlStorageDiskIDCheck) RenameFile(ctx context.Context, srcVolume, srcPath, dstVolume, dstPath string) (err error) {
+	if hasPathTraversal(srcVolume, srcPath, dstVolume, dstPath) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricRenameFile, srcVolume, srcPath, dstVolume, dstPath)
 	if err != nil {
 		return err
@@ -481,6 +514,9 @@ func (p *xlStorageDiskIDCheck) RenameFile(ctx context.Context, srcVolume, srcPat
 }
 
 func (p *xlStorageDiskIDCheck) RenameData(ctx context.Context, srcVolume, srcPath string, fi FileInfo, dstVolume, dstPath string, opts RenameOptions) (res RenameDataResp, err error) {
+	if hasPathTraversal(srcVolume, srcPath, dstVolume, dstPath, fi.DataDir, fi.VersionID) {
+		return res, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricRenameData, srcPath, fi.DataDir, dstVolume, dstPath)
 	if err != nil {
 		return res, err
@@ -505,6 +541,9 @@ func (p *xlStorageDiskIDCheck) RenameData(ctx context.Context, srcVolume, srcPat
 }
 
 func (p *xlStorageDiskIDCheck) CheckParts(ctx context.Context, volume string, path string, fi FileInfo) (*CheckPartsResp, error) {
+	if hasPathTraversal(volume, path, fi.DataDir) {
+		return nil, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricCheckParts, volume, path)
 	if err != nil {
 		return nil, err
@@ -515,6 +554,9 @@ func (p *xlStorageDiskIDCheck) CheckParts(ctx context.Context, volume string, pa
 }
 
 func (p *xlStorageDiskIDCheck) DeleteBulk(ctx context.Context, volume string, paths ...string) (err error) {
+	if hasPathTraversal(append([]string{volume}, paths...)...) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricDeleteBulk, append([]string{volume}, paths...)...)
 	if err != nil {
 		return err
@@ -525,6 +567,9 @@ func (p *xlStorageDiskIDCheck) DeleteBulk(ctx context.Context, volume string, pa
 }
 
 func (p *xlStorageDiskIDCheck) Delete(ctx context.Context, volume string, path string, deleteOpts DeleteOptions) (err error) {
+	if hasPathTraversal(volume, path) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricDelete, volume, path)
 	if err != nil {
 		return err
@@ -538,6 +583,13 @@ func (p *xlStorageDiskIDCheck) Delete(ctx context.Context, volume string, path s
 // DeleteVersions deletes slice of versions, it can be same object
 // or multiple objects.
 func (p *xlStorageDiskIDCheck) DeleteVersions(ctx context.Context, volume string, versions []FileInfoVersions, opts DeleteOptions) (errs []error) {
+	if hasPathTraversal(volume) || hasVersionsPathTraversal(versions) {
+		errs = make([]error, len(versions))
+		for i := range errs {
+			errs[i] = errInvalidArgument
+		}
+		return errs
+	}
 	// Merely for tracing storage
 	path := ""
 	if len(versions) > 0 {
@@ -591,6 +643,9 @@ func (p *xlStorageDiskIDCheck) DeleteVersions(ctx context.Context, volume string
 }
 
 func (p *xlStorageDiskIDCheck) VerifyFile(ctx context.Context, volume, path string, fi FileInfo) (*CheckPartsResp, error) {
+	if hasPathTraversal(volume, path, fi.DataDir) {
+		return nil, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricVerifyFile, volume, path)
 	if err != nil {
 		return nil, err
@@ -601,6 +656,9 @@ func (p *xlStorageDiskIDCheck) VerifyFile(ctx context.Context, volume, path stri
 }
 
 func (p *xlStorageDiskIDCheck) WriteAll(ctx context.Context, volume string, path string, b []byte) (err error) {
+	if hasPathTraversal(volume, path) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricWriteAll, volume, path)
 	if err != nil {
 		return err
@@ -612,6 +670,9 @@ func (p *xlStorageDiskIDCheck) WriteAll(ctx context.Context, volume string, path
 }
 
 func (p *xlStorageDiskIDCheck) DeleteVersion(ctx context.Context, volume, path string, fi FileInfo, forceDelMarker bool, opts DeleteOptions) (err error) {
+	if hasPathTraversal(volume, path, fi.DataDir, fi.VersionID) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricDeleteVersion, volume, path)
 	if err != nil {
 		return err
@@ -640,6 +701,9 @@ func (p *xlStorageDiskIDCheck) DeleteVersion(ctx context.Context, volume, path s
 }
 
 func (p *xlStorageDiskIDCheck) UpdateMetadata(ctx context.Context, volume, path string, fi FileInfo, opts UpdateMetadataOpts) (err error) {
+	if hasPathTraversal(volume, path, fi.DataDir, fi.VersionID) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricUpdateMetadata, volume, path)
 	if err != nil {
 		return err
@@ -651,6 +715,9 @@ func (p *xlStorageDiskIDCheck) UpdateMetadata(ctx context.Context, volume, path 
 }
 
 func (p *xlStorageDiskIDCheck) WriteMetadata(ctx context.Context, origvolume, volume, path string, fi FileInfo) (err error) {
+	if hasPathTraversal(origvolume, volume, path, fi.DataDir, fi.VersionID) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricWriteMetadata, volume, path)
 	if err != nil {
 		return err
@@ -662,6 +729,9 @@ func (p *xlStorageDiskIDCheck) WriteMetadata(ctx context.Context, origvolume, vo
 }
 
 func (p *xlStorageDiskIDCheck) ReadVersion(ctx context.Context, origvolume, volume, path, versionID string, opts ReadOptions) (fi FileInfo, err error) {
+	if hasPathTraversal(origvolume, volume, path, versionID) {
+		return fi, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricReadVersion, volume, path)
 	if err != nil {
 		return fi, err
@@ -674,6 +744,9 @@ func (p *xlStorageDiskIDCheck) ReadVersion(ctx context.Context, origvolume, volu
 }
 
 func (p *xlStorageDiskIDCheck) ReadAll(ctx context.Context, volume string, path string) (buf []byte, err error) {
+	if hasPathTraversal(volume, path) {
+		return nil, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricReadAll, volume, path)
 	if err != nil {
 		return nil, err
@@ -690,6 +763,9 @@ func (p *xlStorageDiskIDCheck) ReadAll(ctx context.Context, volume string, path 
 }
 
 func (p *xlStorageDiskIDCheck) ReadXL(ctx context.Context, volume string, path string, readData bool) (rf RawFileInfo, err error) {
+	if hasPathTraversal(volume, path) {
+		return rf, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricReadXL, volume, path)
 	if err != nil {
 		return RawFileInfo{}, err
@@ -704,6 +780,9 @@ func (p *xlStorageDiskIDCheck) ReadXL(ctx context.Context, volume string, path s
 }
 
 func (p *xlStorageDiskIDCheck) StatInfoFile(ctx context.Context, volume, path string, glob bool) (stat []StatInfo, err error) {
+	if hasPathTraversal(volume, path) {
+		return nil, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricStatInfoFile, volume, path)
 	if err != nil {
 		return nil, err
@@ -714,6 +793,9 @@ func (p *xlStorageDiskIDCheck) StatInfoFile(ctx context.Context, volume, path st
 }
 
 func (p *xlStorageDiskIDCheck) ReadParts(ctx context.Context, volume string, partMetaPaths ...string) ([]*ObjectPartInfo, error) {
+	if hasPathTraversal(append([]string{volume}, partMetaPaths...)...) {
+		return nil, errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricReadParts, volume, path.Dir(partMetaPaths[0]))
 	if err != nil {
 		return nil, err
@@ -728,6 +810,10 @@ func (p *xlStorageDiskIDCheck) ReadParts(ctx context.Context, volume string, par
 // The resp channel is closed before the call returns.
 // Only a canceled context will return an error.
 func (p *xlStorageDiskIDCheck) ReadMultiple(ctx context.Context, req ReadMultipleReq, resp chan<- ReadMultipleResp) (err error) {
+	if hasPathTraversal(req.Bucket, req.Prefix) || hasPathTraversal(req.Files...) {
+		xioutil.SafeClose(resp)
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricReadMultiple, req.Bucket, req.Prefix)
 	if err != nil {
 		xioutil.SafeClose(resp)
@@ -741,6 +827,9 @@ func (p *xlStorageDiskIDCheck) ReadMultiple(ctx context.Context, req ReadMultipl
 // CleanAbandonedData will read metadata of the object on disk
 // and delete any data directories and inline data that isn't referenced in metadata.
 func (p *xlStorageDiskIDCheck) CleanAbandonedData(ctx context.Context, volume string, path string) (err error) {
+	if hasPathTraversal(volume, path) {
+		return errInvalidArgument
+	}
 	ctx, done, err := p.TrackDiskHealth(ctx, storageMetricDeleteAbandonedParts, volume, path)
 	if err != nil {
 		return err
@@ -1163,4 +1252,54 @@ func diskHealthWriter(ctx context.Context, w io.Writer) io.Writer {
 		return w
 	}
 	return &diskHealthWrapper{w: w, tracker: tracker}
+}
+
+// hasPathTraversal reports whether any of the given volume names, object
+// paths or path components contains a ".." segment. Every call on a local
+// drive passes through xlStorageDiskIDCheck, including calls received from
+// other nodes over storage REST and grid, whose bodies are not inspected by
+// the HTTP request validity middleware. xlStorage joins these values onto the
+// drive path with path.Clean, which resolves ".." and would otherwise let a
+// request reach files outside the drive (CVE-2026-42600 for ReadMultiple, and
+// the same class of problem in the other calls).
+func hasPathTraversal(paths ...string) bool {
+	for _, p := range paths {
+		if hasDotDotSegment(p) {
+			return true
+		}
+	}
+	return false
+}
+
+func hasVersionsPathTraversal(versions []FileInfoVersions) bool {
+	for i := range versions {
+		if hasDotDotSegment(versions[i].Volume) || hasDotDotSegment(versions[i].Name) {
+			return true
+		}
+		for j := range versions[i].Versions {
+			v := &versions[i].Versions[j]
+			if hasDotDotSegment(v.DataDir) || hasDotDotSegment(v.VersionID) || hasDotDotSegment(v.Name) || hasDotDotSegment(v.Volume) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// hasDotDotSegment reports whether p has a path segment equal to "..".
+// On Windows a backslash separates segments as well.
+func hasDotDotSegment(p string) bool {
+	if !strings.Contains(p, "..") {
+		return false
+	}
+	start := 0
+	for i := 0; i <= len(p); i++ {
+		if i == len(p) || p[i] == '/' || (p[i] == '\\' && runtime.GOOS == globalWindowsOSName) {
+			if p[start:i] == ".." {
+				return true
+			}
+			start = i + 1
+		}
+	}
+	return false
 }

@@ -29,6 +29,7 @@ import (
 
 	"github.com/minio/madmin-go/v3"
 	"github.com/minio/minio/internal/auth"
+	"github.com/minio/minio/internal/bucket/replication"
 	"github.com/minio/minio/internal/handlers"
 	xhttp "github.com/minio/minio/internal/http"
 	"github.com/minio/minio/internal/logger"
@@ -141,16 +142,30 @@ var userMetadataKeyPrefixes = []string{
 }
 
 // extractMetadataFromReq extracts metadata from HTTP header and HTTP queryString.
+//
+// The X-Minio-Replication-* headers, which carry the encryption metadata of a
+// replicated object, are honoured only when the request headers mark it as a
+// replica write. Every handler requires the ReplicateObject permission for
+// such a request. On any other request they are dropped, so a caller with
+// only PutObject permission cannot set internal encryption metadata
+// (CVE-2026-34204).
 func extractMetadataFromReq(ctx context.Context, r *http.Request) (metadata map[string]string, err error) {
-	return extractMetadata(ctx, textproto.MIMEHeader(r.Form), textproto.MIMEHeader(r.Header))
+	replica := r.Header.Get(xhttp.AmzBucketReplicationStatus) == replication.Replica.String()
+	return extractMetadataRepl(ctx, replica, textproto.MIMEHeader(r.Form), textproto.MIMEHeader(r.Header))
 }
 
+// extractMetadata extracts metadata from sources that are never replica
+// writes; replication headers are dropped.
 func extractMetadata(ctx context.Context, mimesHeader ...textproto.MIMEHeader) (metadata map[string]string, err error) {
+	return extractMetadataRepl(ctx, false, mimesHeader...)
+}
+
+func extractMetadataRepl(ctx context.Context, replica bool, mimesHeader ...textproto.MIMEHeader) (metadata map[string]string, err error) {
 	metadata = make(map[string]string)
 
 	for _, hdr := range mimesHeader {
 		// Extract all query values.
-		err = extractMetadataFromMime(ctx, hdr, metadata)
+		err = extractMetadataFromMime(ctx, hdr, metadata, replica)
 		if err != nil {
 			return nil, err
 		}
@@ -191,7 +206,9 @@ func extractMetadata(ctx context.Context, mimesHeader ...textproto.MIMEHeader) (
 }
 
 // extractMetadata extracts metadata from map values.
-func extractMetadataFromMime(ctx context.Context, v textproto.MIMEHeader, m map[string]string) error {
+// Replication headers are mapped to internal metadata only when replica is
+// true, and are dropped otherwise.
+func extractMetadataFromMime(ctx context.Context, v textproto.MIMEHeader, m map[string]string, replica bool) error {
 	if v == nil {
 		bugLogIf(ctx, errInvalidArgument)
 		return errInvalidArgument
@@ -208,7 +225,9 @@ func extractMetadataFromMime(ctx context.Context, v textproto.MIMEHeader, m map[
 		value, ok := nv[http.CanonicalHeaderKey(supportedHeader)]
 		if ok {
 			if v, ok := replicationToInternalHeaders[supportedHeader]; ok {
-				m[v] = strings.Join(value, ",")
+				if replica {
+					m[v] = strings.Join(value, ",")
+				}
 			} else {
 				m[supportedHeader] = strings.Join(value, ",")
 			}
