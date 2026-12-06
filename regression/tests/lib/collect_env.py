@@ -37,8 +37,13 @@ def main():
             "site2": server("site2", env.SITE2, env.SITE2_USER, env.SITE2_PASSWORD),
             "ldap": server("ldap", env.LDAP_SERVER, env.ROOT_USER, env.ROOT_PASSWORD),
             "oidc": server("oidc", env.OIDC_SERVER, env.ROOT_USER, env.ROOT_PASSWORD),
+            "tls": server("tls", env.TLS_SERVER, env.ROOT_USER, env.ROOT_PASSWORD),
         },
     }
+    if os.path.exists(env.UPGRADE_MANIFEST):
+        doc["servers"]["upgrade"] = server("upgraded", env.UPGRADED, env.LEGACY_USER, env.LEGACY_PASSWORD)
+        with open(env.UPGRADE_MANIFEST) as f:
+            doc["upstream_version"] = json.load(f).get("upstream_version", "")
     os.makedirs(env.REPORTS, exist_ok=True)
     with open(os.path.join(env.REPORTS, "env.json"), "w") as f:
         json.dump(doc, f, indent=1)

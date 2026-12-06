@@ -25,6 +25,9 @@ x-cluster-env: &cluster-env
   ONEBUCKET_KMS_SECRET_KEY: "regression-key:CHI45B3+GfYeJEFAMxKgtFtZgPdsWTRr6iScS9z4+2k="
   ONEBUCKET_SCANNER_SPEED: fastest
   ONEBUCKET_PROMETHEUS_AUTH_TYPE: public
+  # Forwarding headers (X-Forwarded-For and so on) are believed only from the
+  # load balancer, which has a fixed address on the test network.
+  ONEBUCKET_API_TRUSTED_PROXIES: 10.89.77.10
   ONEBUCKET_NOTIFY_WEBHOOK_ENABLE_REGRESSION: "on"
   ONEBUCKET_NOTIFY_WEBHOOK_ENDPOINT_REGRESSION: http://webhook:8080/events
   ONEBUCKET_NOTIFY_WEBHOOK_QUEUE_DIR_REGRESSION: /tmp/events
@@ -61,6 +64,9 @@ services:
     volumes:
       - ./config/nginx.conf:/etc/nginx/nginx.conf:ro
     depends_on: [node1, node2, node3, node4]
+    networks:
+      default:
+        ipv4_address: 10.89.77.10
 
   # --- Second site: single node, configured the upstream (legacy) way -------
   # It is started as "minio server" with MINIO_* variables on purpose, to
@@ -93,6 +99,49 @@ services:
     depends_on:
       keygen:
         condition: service_completed_successfully
+
+  # --- TLS: single node serving HTTPS, with certificate-based STS enabled -----
+  # keygen writes a private CA, the server certificate and a client certificate.
+  ob-tls:
+    <<: *onebucket
+    hostname: ob-tls
+    command: server --certs-dir /certs /data --address :9000 --console-address :9001
+    environment:
+      ONEBUCKET_ROOT_USER: rootuser
+      ONEBUCKET_ROOT_PASSWORD: regression-root-secret
+      ONEBUCKET_KMS_SECRET_KEY: "regression-key:CHI45B3+GfYeJEFAMxKgtFtZgPdsWTRr6iScS9z4+2k="
+      ONEBUCKET_IDENTITY_TLS_ENABLE: "on"
+    volumes:
+      - ob-tls-data:/data
+      - certs:/certs:ro
+    depends_on:
+      keygen:
+        condition: service_completed_successfully
+
+  # --- Upgrade: data written by upstream MinIO, then served by OneBucket ------
+  # run.sh starts "legacy" (the last open-source MinIO release, built from its
+  # published source), fills it, stops it, and starts "ob-upgrade" on the same
+  # drives with the same, unchanged settings.
+  legacy:
+    build:
+      context: ./upstream
+    image: onebucket-regression-upstream:local
+    profiles: [upgrade]
+    hostname: legacy
+    command: server /data/d{1...4} --address :9000
+    environment: &legacy-env
+      MINIO_ROOT_USER: legacyadmin
+      MINIO_ROOT_PASSWORD: regression-legacy-secret
+      MINIO_KMS_SECRET_KEY: "legacy-key:CHI45B3+GfYeJEFAMxKgtFtZgPdsWTRr6iScS9z4+2k="
+    volumes: [upgrade-data:/data]
+
+  ob-upgrade:
+    <<: *onebucket
+    profiles: [upgrade]
+    hostname: ob-upgrade
+    command: minio server /data/d{1...4} --address :9000 --console-address :9001
+    environment: *legacy-env
+    volumes: [upgrade-data:/data]
 
   # --- Identity: LDAP ---------------------------------------------------------
   openldap:
@@ -161,8 +210,8 @@ services:
   keygen:
     image: onebucket-regression-runner:local
     working_dir: /suite/tests
-    command: python -m lib.keygen /keys
-    volumes: [.:/suite, keys:/keys]
+    command: python -m lib.keygen /keys /certs
+    volumes: [.:/suite, keys:/keys, certs:/certs]
     depends_on: [webhook]
 
   # Runs the tests and builds the report. Started by run.sh, not by "up".
@@ -177,7 +226,7 @@ services:
       REGRESSION_GIT_BRANCH: ${REGRESSION_GIT_BRANCH:-}
       REGRESSION_HOST: ${REGRESSION_HOST:-}
       REGRESSION_SEMVER: ${REGRESSION_SEMVER:-}
-    volumes: [.:/suite]
+    volumes: [.:/suite, keys:/keys:ro]
 
   # Load generator. Started by run.sh, not by "up".
   bench:
@@ -209,4 +258,17 @@ volumes:
   site2-data:
   ob-ldap-data:
   ob-oidc-data:
+  ob-tls-data:
+  upgrade-data:
   keys:
+  certs:
+
+# A fixed subnet, so the load balancer can be named as a trusted proxy.
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 10.89.77.0/24
+          # Addresses handed out automatically come from the upper half, so the
+          # load balancer's fixed address is never taken by another container.
+          ip_range: 10.89.77.128/25

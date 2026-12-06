@@ -1,6 +1,6 @@
 """Wait until the services of the regression environment answer.
 
-usage: python -m lib.wait deps|servers|node4
+usage: python -m lib.wait deps|servers|node4|legacy|upgrade
 """
 import socket
 import sys
@@ -13,7 +13,7 @@ from . import env
 
 def http_ok(url):
     try:
-        return requests.get(url, timeout=3).status_code == 200
+        return requests.get(url, timeout=3, verify=env.CA_FILE).status_code == 200
     except requests.RequestException:
         return False
 
@@ -41,7 +41,10 @@ CHECKS = {
         "site2": lambda: http_ok(env.SITE2 + "/minio/health/cluster"),
         "ob-ldap": lambda: http_ok(env.LDAP_SERVER + "/minio/health/cluster"),
         "ob-oidc": lambda: http_ok(env.OIDC_SERVER + "/minio/health/cluster"),
+        "ob-tls": lambda: http_ok(env.TLS_SERVER + "/minio/health/cluster"),
     },
+    "legacy": {"legacy (upstream MinIO)": lambda: http_ok(env.LEGACY + "/minio/health/cluster")},
+    "upgrade": {"ob-upgrade": lambda: http_ok(env.UPGRADED + "/minio/health/cluster")},
     "node4": {
         "node4": lambda: http_ok(env.CLUSTER_NODES[3] + "/minio/health/live"),
         "cluster (write quorum)": lambda: http_ok(env.CLUSTER + "/minio/health/cluster"),

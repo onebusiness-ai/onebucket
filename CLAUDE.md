@@ -28,7 +28,7 @@ The product version is semantic (`MAJOR.MINOR.PATCH`) and lives in the `VERSION`
 
 ## Release workflow
 
-Work for the next version happens on a branch named `release-X.Y.Z`, created right after the previous release with `VERSION` and the chart's `version`/`appVersion` already bumped. To release: run `make regression` and require a passing report, set the chart's default image tags to the new version, add the release to `CHANGELOG.md` (security fixes and changes in behaviour), merge to `main`, tag `vX.Y.Z`, push, and publish the `onebusinessai/onebucket` and `onebusinessai/mc` images as `X.Y.Z` and `latest` for `linux/amd64` and `linux/arm64`. Then start the next branch. When a change alters behaviour described under `docs/`, update that page in the same change.
+Work for the next version happens on a branch named `release-X.Y.Z`, created right after the previous release with `VERSION` and the chart's `version`/`appVersion` already bumped. To release: run `make regression` and require a passing report, set the chart's default image tags to the new version, add the release to `CHANGELOG.md` (security fixes and changes in behaviour), merge to `main`, tag `vX.Y.Z`, push, and publish the `onebusinessai/onebucket` and `onebusinessai/mc` images as `X.Y.Z` and `latest` for `linux/amd64` and `linux/arm64`. Then run `regression/run.sh --image onebusinessai/onebucket:X.Y.Z --publish X.Y.Z`, add the report to the table in `regression/releases/README.md` and commit it (it describes the published image, so it lands just after the tag). Then start the next branch. When a change alters behaviour described under `docs/`, update that page in the same change.
 
 ## Commands
 

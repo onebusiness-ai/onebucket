@@ -10,7 +10,8 @@ It is meant for two audiences:
 ## Requirements
 
 - Docker with Docker Compose v2.
-- About 8 GiB of memory and 10 GiB of free disk for Docker.
+- About 8 GiB of memory and 12 GiB of free disk for Docker.
+- Internet access for the first build (base images, Python packages, and the Go modules of the upstream release used by the upgrade test).
 - Nothing else: no Go, Python or other tools on the host.
 
 ## Run it
@@ -31,7 +32,9 @@ A full run takes roughly 20 to 30 minutes, most of it the first image build.
 | `--skip-bench` | Leave the benchmark out. |
 | `--quick` | Short benchmark: 5 seconds per workload, two object sizes. |
 | `--skip-resilience` | Leave out the phase that stops a cluster node. |
+| `--skip-upgrade` | Leave out the upgrade from upstream MinIO data. |
 | `--only EXPR` | Run only the tests matching a `pytest -k` expression, for example `--only "versioning or lock"`. Skips the resilience phase and the benchmark. |
+| `--publish VERSION` | Also save the report as `releases/VERSION.md`. Only a complete run can be published. |
 | `--keep` | Leave the environment running afterwards, to inspect it or rerun tests. |
 | `--down` | Stop the environment and delete its data. |
 
@@ -44,8 +47,10 @@ Everything runs in one Docker Compose project on one private network. No port is
 | Service | What it is |
 | --- | --- |
 | `node1` to `node4` | The main target: a distributed OneBucket cluster of 4 nodes with 2 drives each, erasure coded. |
-| `lb` | nginx load balancer in front of the cluster. Tests and benchmark go through it. |
+| `lb` | nginx load balancer in front of the cluster. Tests and benchmark go through it. It is the cluster's only trusted proxy (`ONEBUCKET_API_TRUSTED_PROXIES`), which is why the test network has a fixed subnet, `10.89.77.0/24`. |
 | `site2` | A second, single-node OneBucket. It is the replication and tiering target and serves FTP and SFTP. It is deliberately started the upstream way, as `minio server` with `MINIO_*` variables, to cover the compatibility aliases. |
+| `ob-tls` | A single-node OneBucket serving HTTPS with a certificate from a private CA made for the run, and with certificate-based credentials enabled. |
+| `legacy`, `ob-upgrade` | The upgrade test. `legacy` is the last open-source MinIO release (`RELEASE.2025-10-15T17-29-55Z`), compiled from its published source because upstream no longer publishes images. It writes a deployment and stops; `ob-upgrade` is OneBucket started on the same drives with the same settings. |
 | `openldap`, `ob-ldap` | An LDAP directory and a OneBucket server that uses it for identity. |
 | `dex`, `ob-oidc` | An OpenID Connect provider and a OneBucket server that uses it for identity. |
 | `webhook` | Receives bucket notifications so tests can check them. |
@@ -87,19 +92,22 @@ The tests are in `tests/`, one file per area:
 | `test_25_compatibility.py` | Compatibility with upstream deployments: legacy variables, routes, headers, metric names; compression |
 | `test_26_ftp_sftp.py` | FTP and SFTP access |
 | `test_27_security.py` | Regression tests for fixed vulnerabilities, and checks for known open weaknesses |
+| `test_28_upgrade.py` | OneBucket on drives written by upstream MinIO: objects, versions, locks, encryption, bucket settings, users and policies |
+| `test_29_tls.py` | HTTPS, TLS protocol versions, SSE-C, certificate-based temporary credentials |
 | `test_90_resilience.py` | A cluster node is stopped and started again: reads, writes and healing |
 
-The report lists what the suite does **not** cover (for example site replication, pool decommission, TLS, the Helm chart). A pass says nothing about those.
+The report lists what the suite does **not** cover (for example site replication, pool decommission, TLS between cluster nodes, the Helm chart, long-running and large-scale operation). A pass says nothing about those.
 
 ## How a run proceeds
 
 1. **Build.** The OneBucket image (unless `--image` is given), the runner image and the benchmark image.
 2. **Start.** The identity providers first, then every OneBucket server; the run waits until all of them report healthy.
-3. **Functional tests.** Everything except the resilience tests.
-4. **Resilience.** Data is written; `node4` is stopped; reads, writes and administration are tested with three nodes; `node4` is started; healing and data integrity are checked.
-5. **Benchmark.** PUT, GET, STAT, LIST and DELETE per object size, plus a mixed workload, against the cluster through the load balancer.
-6. **Report.** `report/generate.py` merges the raw results in `reports/raw/` into `reports/REPORT.md`.
-7. **Stop.** The environment and its data are removed, unless `--keep` is given. If anything failed, the service logs are saved to `reports/raw/services.log` first.
+3. **Upgrade.** Upstream MinIO is built and started, filled with data by `tests/lib/upgrade_seed.py`, and stopped; OneBucket is started on its drives. If this cannot be prepared, the upgrade tests fail.
+4. **Functional tests.** Everything except the resilience tests.
+5. **Resilience.** Data is written; `node4` is stopped; reads, writes and administration are tested with three nodes; `node4` is started; healing and data integrity are checked.
+6. **Benchmark.** PUT, GET, STAT, LIST and DELETE per object size, plus a mixed workload, against the cluster through the load balancer.
+7. **Report.** `report/generate.py` merges the raw results in `reports/raw/` into `reports/REPORT.md`.
+8. **Stop.** The environment and its data are removed, unless `--keep` is given. If anything failed, the service logs are saved to `reports/raw/services.log` first.
 
 ## The report
 
@@ -116,6 +124,14 @@ The report lists what the suite does **not** cover (for example site replication
 - every test with its result and duration.
 
 About the benchmark numbers: the load generator and all servers share one machine and its disks. The numbers are useful to compare two runs on the same machine, for example before and after a change. They are not the capacity of a production deployment.
+
+## Published reports
+
+The report of each release is committed under [`releases/`](releases/README.md). It is produced against the published image:
+
+```sh
+./run.sh --image onebusinessai/onebucket:X.Y.Z --publish X.Y.Z
+```
 
 ## Working on the tests
 

@@ -6,7 +6,9 @@
 #   ./run.sh --skip-bench         leave the benchmark out
 #   ./run.sh --quick              short benchmark (5 s per workload, two object sizes)
 #   ./run.sh --skip-resilience    leave out the phase that stops a cluster node
+#   ./run.sh --skip-upgrade       leave out the upgrade from upstream MinIO data
 #   ./run.sh --only EXPR          run only tests matching a pytest -k expression
+#   ./run.sh --publish VERSION    also save the report as releases/VERSION.md (for a release)
 #   ./run.sh --keep               leave the environment running afterwards
 #   ./run.sh --down               stop the environment and delete its data, then exit
 #
@@ -14,17 +16,19 @@
 set -uo pipefail
 cd "$(dirname "$0")"
 
-IMAGE="" SKIP_BENCH=0 QUICK=0 SKIP_RES=0 KEEP=0 ONLY=""
+IMAGE="" SKIP_BENCH=0 QUICK=0 SKIP_RES=0 KEEP=0 ONLY="" PUBLISH="" SKIP_UPG=0
 while [ $# -gt 0 ]; do
   case "$1" in
     --image) IMAGE="$2"; shift ;;
     --skip-bench) SKIP_BENCH=1 ;;
     --quick) QUICK=1 ;;
     --skip-resilience) SKIP_RES=1 ;;
+    --skip-upgrade) SKIP_UPG=1 ;;
     --only) ONLY="$2"; shift ;;
+    --publish) PUBLISH="$2"; shift ;;
     --keep) KEEP=1 ;;
-    --down) docker compose --profile tools down -v --remove-orphans; exit 0 ;;
-    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --down) docker compose --profile tools --profile upgrade down -v --remove-orphans; exit 0 ;;
+    -h|--help) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 2 ;;
   esac
   shift
@@ -42,7 +46,7 @@ export REGRESSION_GIT_COMMIT="$(git rev-parse HEAD 2>/dev/null || true)"
 export REGRESSION_GIT_BRANCH="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || true)"
 export REGRESSION_HOST="$(uname -sm), $(docker info --format '{{.NCPU}} CPUs, {{.MemTotal}}' 2>/dev/null | awk -F', ' '{printf "%s, %.0f GiB memory for Docker", $1, $2/1073741824}'), Docker $(docker version --format '{{.Server.Version}}' 2>/dev/null)"
 
-dc --profile tools down -v --remove-orphans >/dev/null 2>&1
+dc --profile tools --profile upgrade down -v --remove-orphans >/dev/null 2>&1
 rm -rf reports/raw reports/REPORT.md
 mkdir -p reports/raw
 
@@ -66,6 +70,34 @@ dc up -d webhook keygen openldap dex || exit 1
 runner runner python -m lib.wait deps || { dc logs --tail 40; exit 1; }
 dc up -d || exit 1
 runner runner python -m lib.wait servers || { dc logs --tail 60; exit 1; }
+
+# Upgrade: let upstream MinIO write a deployment, then start OneBucket on it.
+UPGRADE_OK=1
+if [ "$SKIP_UPG" = 1 ] || { [ -n "$ONLY" ] && [ "${ONLY#*upgrade}" = "$ONLY" ]; }; then
+  UPGRADE_OK=0
+else
+  step "Upgrade: building the last upstream MinIO release from source"
+  if dc --profile upgrade build legacy; then
+    step "Upgrade: writing data with upstream MinIO"
+    dc --profile upgrade up -d legacy \
+      && runner runner python -m lib.wait legacy \
+      && runner runner python -m lib.upgrade_seed || UPGRADE_OK=0
+    dc --profile upgrade stop legacy >/dev/null 2>&1
+    dc --profile upgrade rm -f legacy >/dev/null 2>&1
+    if [ "$UPGRADE_OK" = 1 ]; then
+      step "Upgrade: starting OneBucket on that data"
+      dc --profile upgrade up -d ob-upgrade && runner runner python -m lib.wait upgrade || UPGRADE_OK=0
+    fi
+  else
+    UPGRADE_OK=0
+  fi
+  if [ "$UPGRADE_OK" = 0 ]; then
+    # Without the manifest the upgrade tests fail rather than skip: asked for, not delivered.
+    echo '{"failed": "the upgrade environment could not be prepared; see the run output"}' > reports/raw/upgrade-failed.json
+    dc --profile upgrade logs --tail 60 legacy ob-upgrade 2>/dev/null
+  fi
+fi
+
 runner runner python -m lib.collect_env || exit 1
 
 PYTEST_ARGS=()
@@ -103,9 +135,16 @@ if [ "$STATUS" != 0 ]; then
   echo "service logs saved to reports/raw/services.log"
 fi
 if [ "$KEEP" = 0 ]; then
-  dc --profile tools down -v --remove-orphans >/dev/null 2>&1
+  dc --profile tools --profile upgrade down -v --remove-orphans >/dev/null 2>&1
 else
   echo "environment left running; stop it with ./run.sh --down"
+fi
+if [ -n "$PUBLISH" ]; then
+  if [ -n "$ONLY" ] || [ "$SKIP_BENCH" = 1 ] || [ "$SKIP_RES" = 1 ] || [ "$SKIP_UPG" = 1 ] || [ "$QUICK" = 1 ]; then
+    echo "not publishing: a published report must come from a complete run" >&2
+  else
+    mkdir -p releases && cp reports/REPORT.md "releases/$PUBLISH.md" && echo "Published: $(pwd)/releases/$PUBLISH.md"
+  fi
 fi
 echo
 echo "Report: $(pwd)/reports/REPORT.md"

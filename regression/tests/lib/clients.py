@@ -12,6 +12,20 @@ from botocore.credentials import Credentials
 
 from . import env
 
+
+
+def _trust_test_ca():
+    """Let mc verify the TLS server: put the run's CA where mc looks for it."""
+    import os
+    import shutil
+    if os.path.exists(env.CA_FILE):
+        target = os.path.join(os.environ.get("MC_CONFIG_DIR", os.path.expanduser("~/.mc")), "certs", "CAs")
+        os.makedirs(target, exist_ok=True)
+        shutil.copy(env.CA_FILE, os.path.join(target, "regression-ca.crt"))
+
+
+_trust_test_ca()
+
 # Names of every API operation the suite called, for the coverage report.
 API_OPERATIONS = set()
 
@@ -87,7 +101,7 @@ def mc_fails(*args, **kw):
 
 
 def signed_request(method, url, access_key=env.ROOT_USER, secret_key=env.ROOT_PASSWORD, token=None,
-                   data=None, headers=None, params=None, service="s3", timeout=120):
+                   data=None, headers=None, params=None, service="s3", timeout=120, verify=None):
     """Send one SigV4-signed HTTP request and return the requests.Response."""
     req = AWSRequest(method=method, url=url, data=data, headers=headers or {}, params=params)
     creds = Credentials(access_key, secret_key, token)
@@ -95,7 +109,7 @@ def signed_request(method, url, access_key=env.ROOT_USER, secret_key=env.ROOT_PA
     auth.add_auth(req)
     prepared = req.prepare()
     return requests.request(method, prepared.url, data=prepared.body, headers=dict(prepared.headers),
-                            timeout=timeout, allow_redirects=False)
+                            timeout=timeout, allow_redirects=False, verify=verify)
 
 
 def empty_bucket(client, bucket):

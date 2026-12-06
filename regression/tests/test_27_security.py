@@ -9,7 +9,7 @@ import requests
 
 from lib import env
 from lib.clients import s3_client, signed_request
-from lib.util import expect_error
+from lib.util import expect_error, wait_for
 
 AREA = "Security regressions"
 
@@ -207,14 +207,115 @@ def test_user_cannot_bypass_governance_without_permission(s3, locked_bucket, iam
     assert s3.get_object(Bucket=locked_bucket, Key="g", VersionId=v)["Body"].read() == b"x"
 
 
-@pytest.mark.known_issue("aws:SourceIp trusts the X-Forwarded-For header sent by the client; not fixed yet")
-def test_source_ip_condition_cannot_be_spoofed(s3, bucket):
-    """A policy limited to one source address cannot be satisfied by sending a forwarded-for header"""
-    s3.put_object(Bucket=bucket, Key="o", Body=b"restricted")
-    s3.put_bucket_policy(Bucket=bucket, Policy=json.dumps({"Version": "2012-10-17", "Statement": [{
+def _my_address():
+    """This container's address on the test network."""
+    import socket
+    with socket.create_connection(("node1", 9000), timeout=10) as c:
+        return c.getsockname()[0]
+
+
+def _only_from(bucket, address):
+    return json.dumps({"Version": "2012-10-17", "Statement": [{
         "Effect": "Allow", "Principal": {"AWS": ["*"]}, "Action": ["s3:GetObject"], "Resource": ["arn:aws:s3:::%s/*" % bucket],
-        "Condition": {"IpAddress": {"aws:SourceIp": ["203.0.113.77/32"]}}}]}))
-    url = "%s/%s/o" % (env.CLUSTER_NODES[0], bucket)
+        "Condition": {"IpAddress": {"aws:SourceIp": ["%s/32" % address]}}}]})
+
+
+SPOOF = {"X-Forwarded-For": "203.0.113.77", "X-Real-IP": "203.0.113.77", "Forwarded": "for=203.0.113.77"}
+
+
+def test_source_ip_condition_cannot_be_spoofed(s3, bucket):
+    """A policy limited to one source address cannot be satisfied by sending forwarding headers to a server directly"""
+    s3.put_object(Bucket=bucket, Key="o", Body=b"restricted")
+    s3.put_bucket_policy(Bucket=bucket, Policy=_only_from(bucket, "203.0.113.77"))
+    for node in env.CLUSTER_NODES:
+        url = "%s/%s/o" % (node, bucket)
+        assert requests.get(url, timeout=30).status_code == 403
+        for name, value in SPOOF.items():
+            spoofed = requests.get(url, timeout=30, headers={name: value})
+            assert spoofed.status_code == 403, "%s sent by the client satisfied the aws:SourceIp condition" % name
+        assert requests.get(url, timeout=30, headers=SPOOF).status_code == 403
+
+
+def test_source_ip_condition_cannot_be_spoofed_through_the_proxy(s3, bucket):
+    """Forwarding headers added by a client in front of the trusted load balancer do not change its address"""
+    s3.put_object(Bucket=bucket, Key="o", Body=b"restricted")
+    s3.put_bucket_policy(Bucket=bucket, Policy=_only_from(bucket, "203.0.113.77"))
+    url = "%s/%s/o" % (env.CLUSTER, bucket)
     assert requests.get(url, timeout=30).status_code == 403
-    spoofed = requests.get(url, timeout=30, headers={"X-Forwarded-For": "203.0.113.77", "X-Real-IP": "203.0.113.77"})
-    assert spoofed.status_code == 403, "a client-supplied header satisfied the aws:SourceIp condition"
+    assert requests.get(url, timeout=30, headers={"X-Forwarded-For": "203.0.113.77"}).status_code == 403
+    assert requests.get(url, timeout=30, headers={"X-Forwarded-For": "203.0.113.77, 203.0.113.77"}).status_code == 403
+
+
+def test_source_ip_is_the_client_behind_a_trusted_proxy(s3, bucket):
+    """Behind the trusted load balancer, aws:SourceIp is the client's address, not the proxy's"""
+    s3.put_object(Bucket=bucket, Key="o", Body=b"restricted")
+    s3.put_bucket_policy(Bucket=bucket, Policy=_only_from(bucket, _my_address()))
+    for _ in range(8):  # reaches every node behind the balancer
+        assert requests.get("%s/%s/o" % (env.CLUSTER, bucket), timeout=30).content == b"restricted"
+    # Directly, the peer address is the client's as well.
+    assert requests.get("%s/%s/o" % (env.CLUSTER_NODES[0], bucket), timeout=30).status_code == 200
+    s3.put_bucket_policy(Bucket=bucket, Policy=_only_from(bucket, "10.89.77.10"))  # the proxy's own address
+    assert requests.get("%s/%s/o" % (env.CLUSTER, bucket), timeout=30).status_code == 403
+
+
+def test_source_ip_through_the_console(s3, bucket, iam_user, iam_policy):
+    """A user limited to one source address can work through the console from that address, and forged headers do not help from another"""
+    def policy(address):
+        return iam_policy({"Version": "2012-10-17", "Statement": [{
+            "Effect": "Allow", "Action": ["s3:*"], "Resource": ["arn:aws:s3:::*"],
+            "Condition": {"IpAddress": {"aws:SourceIp": ["%s/32" % address]}}}]})
+
+    def bucket_names(user, secret, headers=None):
+        session = requests.Session()
+        r = session.post(env.CLUSTER_CONSOLE + "/api/v1/login", json={"accessKey": user, "secretKey": secret}, timeout=30, headers=headers)
+        if r.status_code != 204:
+            return None
+        r = session.get(env.CLUSTER_CONSOLE + "/api/v1/buckets", timeout=30, headers=headers)
+        return [b["name"] for b in (r.json().get("buckets") or [])] if r.status_code == 200 else None
+
+    here, here_secret = iam_user(policy(_my_address()))
+    wait_for(lambda: bucket in (bucket_names(here, here_secret) or []), timeout=60, what="the bucket in the console for the allowed address")
+    there, there_secret = iam_user(policy("203.0.113.77"))
+    import time
+    time.sleep(3)  # let the user reach every node, so a refusal is the policy's doing
+    assert bucket not in (bucket_names(there, there_secret) or [])
+    assert bucket not in (bucket_names(there, there_secret, headers=SPOOF) or []), "forged headers were believed by the console"
+
+
+def test_source_ip_through_ftp(s3_site2, site2_bucket):
+    """Over FTP, aws:SourceIp is the address of the FTP client"""
+    import ftplib
+    from lib.clients import mc, unique
+
+    def user_limited_to(address):
+        name, secret, pol = unique("ftp-user"), "ftp-user-secret-pw", unique("ftp-policy")
+        path = "/tmp/%s.json" % pol
+        with open(path, "w") as f:
+            json.dump({"Version": "2012-10-17", "Statement": [{
+                "Effect": "Allow", "Action": ["s3:*"], "Resource": ["arn:aws:s3:::*"],
+                "Condition": {"IpAddress": {"aws:SourceIp": ["%s/32" % address]}}}]}, f)
+        mc("admin", "policy", "create", "site2", pol, path)
+        mc("admin", "user", "add", "site2", name, secret)
+        mc("admin", "policy", "attach", "site2", pol, "--user", name)
+        return name, secret, pol
+
+    def listing(name, secret):
+        f = ftplib.FTP()
+        f.connect(env.SITE2_HOST, env.SITE2_FTP_PORT, timeout=30)
+        try:
+            f.login(name, secret)
+            return " ".join(f.nlst("/"))
+        except ftplib.all_errors:
+            return ""
+        finally:
+            f.close()
+
+    made = [user_limited_to(_my_address()), user_limited_to("203.0.113.77")]
+    try:
+        assert site2_bucket in listing(*made[0][:2])
+        assert site2_bucket not in listing(*made[1][:2])
+    finally:
+        for name, _, pol in made:
+            mc("admin", "user", "remove", "site2", name, check=False)
+            mc("admin", "policy", "remove", "site2", pol, check=False)
+

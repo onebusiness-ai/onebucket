@@ -26,13 +26,14 @@ NOT_COVERED = [
     ("Server pools: expansion, decommission and rebalance", "Needs a second pool added to a running cluster."),
     ("Batch jobs (batch replicate, expire, key rotation)", "Not automated yet."),
     ("External KMS (MinIO KES, Vault)", "Encryption is tested with a static key in the server configuration."),
-    ("TLS, mutual TLS and certificate-based STS; SSE-C", "The environment runs over plain HTTP. SSE-C needs TLS, so only its refusal over HTTP is tested."),
+    ("TLS between cluster nodes; certificate rotation; KMS over mutual TLS", "TLS is tested on a single-node server. The 4-node cluster talks plain HTTP."),
     ("Notification targets other than webhook", "Kafka, NATS, AMQP, MQTT, Redis, PostgreSQL, MySQL, Elasticsearch and NSQ targets are not started."),
     ("Audit log targets and server log shipping", "Not automated yet."),
     ("Console in a browser", "The console is tested through its HTTP API and static assets; pages are not driven in a browser."),
     ("Helm chart and Kubernetes deployment", "Outside docker compose."),
     ("Inter-node path traversal (CVE-2026-42600)", "Needs a request forged with the cluster's root token; covered by Go unit tests in cmd/."),
-    ("Upgrades from upstream MinIO data directories", "Needs data written by an upstream binary."),
+    ("Upgrades of multi-node or multi-pool deployments, and from releases older than the last upstream one", "The upgrade test uses one node with four drives written by the last open-source MinIO release."),
+    ("Long-running operation (days), and large scale (millions of objects, terabytes)", "A run lasts minutes on one machine."),
     ("Drive replacement and full-drive healing; more than one node down", "Only a stopped-and-restarted node is tested."),
     ("Long-running lifecycle rules (day-based expiry and transition)", "Only rules that are due immediately can elapse during a run."),
 ]
@@ -192,7 +193,9 @@ def main():
     add("")
     roles = {"cluster": "Main target: distributed cluster behind an nginx load balancer",
              "site2": "Second site: replication and tiering target, FTP/SFTP, started with the legacy `minio server` command and `MINIO_*` variables",
-             "ldap": "Server using OpenLDAP for identity", "oidc": "Server using an OpenID Connect provider (Dex) for identity"}
+             "ldap": "Server using OpenLDAP for identity", "oidc": "Server using an OpenID Connect provider (Dex) for identity",
+             "tls": "Server with TLS and certificate-based credentials",
+             "upgrade": "OneBucket started on drives written by upstream MinIO %s" % (env.get("upstream_version") or "(last open-source release)")}
     rows = []
     for name, role in roles.items():
         s = env.get("servers", {}).get(name)
@@ -202,7 +205,7 @@ def main():
     if rows:
         add(table(["Deployment", "Role", "Size", "Backend", "Version"], rows))
         add("")
-    add("Supporting services: nginx (load balancer), OpenLDAP, Dex (OpenID Connect), a webhook receiver for bucket notifications.")
+    add("Supporting services: nginx (load balancer), OpenLDAP, Dex (OpenID Connect), a webhook receiver for bucket notifications, a private certificate authority, and the last open-source MinIO release built from source (it writes the data for the upgrade tests, then stops).")
     add("")
 
     # Benchmark
