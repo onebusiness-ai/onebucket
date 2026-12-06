@@ -1,21 +1,28 @@
-# Deploy MinIO on Kubernetes [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io)  [![Docker Pulls](https://img.shields.io/docker/pulls/minio/minio.svg?maxAge=604800)](https://hub.docker.com/r/minio/minio/)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-MinIO is a high performance distributed object storage server, designed for large-scale private cloud infrastructure. MinIO is designed in a cloud-native manner to scale sustainably in multi-tenant environments. Orchestration platforms like Kubernetes provide perfect cloud-native environment to deploy and scale MinIO.
+# Deploy OneBucket on Kubernetes
 
-## MinIO Deployment on Kubernetes
+OneBucket is a distributed object storage server. Each server pod needs stable network identity and persistent volumes, which Kubernetes provides through StatefulSets.
 
-There are multiple options to deploy MinIO on Kubernetes:
+## OneBucket Deployment on Kubernetes
 
-- MinIO-Operator: Operator offers seamless way to create and update highly available distributed MinIO clusters. Refer [MinIO Operator documentation](https://github.com/minio/minio-operator/blob/master/README.md) for more details.
+This repository contains a Helm chart for deploying OneBucket in standalone or distributed mode. Refer to the [OneBucket Helm chart documentation](../../../helm/onebucket/README.md) for details.
 
-- Helm Chart: MinIO Helm Chart offers customizable and easy MinIO deployment with a single command. Refer [MinIO Helm Chart documentation](https://github.com/minio/minio/tree/master/helm/minio) for more details.
+OneBucket has no chart repository, and until the first release its images (`onebusinessai/onebucket` and `onebusinessai/mc` on Docker Hub) are not published yet. Build the image from this repository (`docker build -t onebucket .`), push it to a registry your cluster can pull from, and install the chart from the `helm/onebucket` directory of your clone.
 
-## Monitoring MinIO in Kubernetes
+There is no OneBucket operator. The MinIO Operator is a separate upstream product that deploys upstream MinIO images; it is not part of OneBucket.
 
-MinIO server exposes un-authenticated liveness endpoints so Kubernetes can natively identify unhealthy MinIO containers. MinIO also exposes Prometheus compatible data on a different endpoint to enable Prometheus users to natively monitor their MinIO deployments.
+## Monitoring OneBucket in Kubernetes
+
+OneBucket server exposes un-authenticated liveness endpoints so Kubernetes can natively identify unhealthy OneBucket containers; see the [healthcheck guide](../../metrics/healthcheck/README.md). OneBucket also exposes Prometheus compatible data on a different endpoint to enable Prometheus users to natively monitor their OneBucket deployments; see the [Prometheus guide](../../metrics/prometheus/README.md).
 
 ## Explore Further
 
-- [MinIO Erasure Code QuickStart Guide](https://docs.min.io/community/minio-object-store/operations/concepts/erasure-coding.html)
+- [OneBucket Erasure Code QuickStart Guide](../../erasure/README.md)
 - [Kubernetes Documentation](https://kubernetes.io/docs/home/)
 - [Helm package manager for kubernetes](https://helm.sh/)

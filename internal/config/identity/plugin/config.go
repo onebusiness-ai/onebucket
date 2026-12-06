@@ -49,10 +49,10 @@ const (
 	RolePolicy = "role_policy"
 	RoleID     = "role_id"
 
-	EnvIdentityPluginURL        = "MINIO_IDENTITY_PLUGIN_URL"
-	EnvIdentityPluginAuthToken  = "MINIO_IDENTITY_PLUGIN_AUTH_TOKEN"
-	EnvIdentityPluginRolePolicy = "MINIO_IDENTITY_PLUGIN_ROLE_POLICY"
-	EnvIdentityPluginRoleID     = "MINIO_IDENTITY_PLUGIN_ROLE_ID"
+	EnvIdentityPluginURL        = "ONEBUCKET_IDENTITY_PLUGIN_URL"
+	EnvIdentityPluginAuthToken  = "ONEBUCKET_IDENTITY_PLUGIN_AUTH_TOKEN"
+	EnvIdentityPluginRolePolicy = "ONEBUCKET_IDENTITY_PLUGIN_ROLE_POLICY"
+	EnvIdentityPluginRoleID     = "ONEBUCKET_IDENTITY_PLUGIN_ROLE_ID"
 )
 
 var (

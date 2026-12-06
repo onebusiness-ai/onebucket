@@ -1,6 +1,13 @@
-# Casdoor Quickstart Guide [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-Casdoor is a UI-first centralized authentication / Single-Sign-On (SSO) platform supporting OAuth 2.0, OIDC and SAML, integrated with Casbin RBAC and ABAC permission management. This document covers configuring Casdoor identity provider support with MinIO.
+# Casdoor Quickstart Guide
+
+Casdoor is a UI-first centralized authentication / Single-Sign-On (SSO) platform supporting OAuth 2.0, OIDC and SAML, integrated with Casbin RBAC and ABAC permission management. This document covers configuring Casdoor identity provider support with OneBucket.
 
 ## Prerequisites
 
@@ -18,17 +25,17 @@ For a quick installation, docker-compose reference configs are also available on
 
 - Go to Users
   - Edit the user
-    - Add your MinIO policy (ex: `readwrite`) in `Tag`
+    - Add your OneBucket policy (ex: `readwrite`) in `Tag`
     - Save
 
 - Open your favorite browser and visit: **http://`CASDOOR_ENDPOINT`/.well-known/openid-configuration**, you will see the OIDC configure of Casdoor.
 
-### Configure MinIO
+### Configure OneBucket
 
 ```
-export MINIO_ROOT_USER=minio
-export MINIO_ROOT_PASSWORD=minio123
-minio server /mnt/export
+export ONEBUCKET_ROOT_USER=minio
+export ONEBUCKET_ROOT_PASSWORD=minio123
+onebucket server /mnt/export
 ```
 
 Here are all the available options to configure OpenID connect
@@ -57,23 +64,23 @@ KEY:
 identity_openid  enable OpenID SSO support
 
 ARGS:
-MINIO_IDENTITY_OPENID_CONFIG_URL*   (url)       openid discovery document e.g. "https://accounts.google.com/.well-known/openid-configuration"
-MINIO_IDENTITY_OPENID_CLIENT_ID     (string)    unique public identifier for apps e.g. "292085223830.apps.googleusercontent.com"
-MINIO_IDENTITY_OPENID_CLAIM_NAME    (string)    JWT canned policy claim name, defaults to "policy"
-MINIO_IDENTITY_OPENID_CLAIM_PREFIX  (string)    JWT claim namespace prefix e.g. "customer1/"
-MINIO_IDENTITY_OPENID_SCOPES        (csv)       Comma separated list of OpenID scopes for server, defaults to advertised scopes from discovery document e.g. "email,admin"
-MINIO_IDENTITY_OPENID_COMMENT       (sentence)  optionally add a comment to this setting
+ONEBUCKET_IDENTITY_OPENID_CONFIG_URL*   (url)       openid discovery document e.g. "https://accounts.google.com/.well-known/openid-configuration"
+ONEBUCKET_IDENTITY_OPENID_CLIENT_ID     (string)    unique public identifier for apps e.g. "292085223830.apps.googleusercontent.com"
+ONEBUCKET_IDENTITY_OPENID_CLAIM_NAME    (string)    JWT canned policy claim name, defaults to "policy"
+ONEBUCKET_IDENTITY_OPENID_CLAIM_PREFIX  (string)    JWT claim namespace prefix e.g. "customer1/"
+ONEBUCKET_IDENTITY_OPENID_SCOPES        (csv)       Comma separated list of OpenID scopes for server, defaults to advertised scopes from discovery document e.g. "email,admin"
+ONEBUCKET_IDENTITY_OPENID_COMMENT       (sentence)  optionally add a comment to this setting
 ```
 
-Set `identity_openid` config with `config_url`, `client_id` and restart MinIO
+Set `identity_openid` config with `config_url`, `client_id` and restart OneBucket
 
 ```
 ~ mc admin config set myminio identity_openid config_url="http://CASDOOR_ENDPOINT/.well-known/openid-configuration" client_id=<client id> client_secret=<client secret> claim_name="tag"
 ```
 
-> NOTE: As MinIO needs to use a claim attribute in JWT for its policy, you should configure it in casdoor as well. Currently, casdoor uses `tag` as a workaround for configuring MinIO's policy.
+> NOTE: As OneBucket needs to use a claim attribute in JWT for its policy, you should configure it in casdoor as well. Currently, casdoor uses `tag` as a workaround for configuring OneBucket's policy.
 
-Once successfully set restart the MinIO instance.
+Once successfully set restart the OneBucket instance.
 
 ```
 mc admin service restart myminio
@@ -81,7 +88,7 @@ mc admin service restart myminio
 
 ### Using WebIdentiy API
 
-On another terminal run `web-identity.go` a sample client application which obtains JWT id_tokens from an identity provider, in our case its Keycloak. Uses the returned id_token response to get new temporary credentials from the MinIO server using the STS API call `AssumeRoleWithWebIdentity`.
+On another terminal run `web-identity.go` a sample client application which obtains JWT id_tokens from an identity provider, in our case its Keycloak. Uses the returned id_token response to get new temporary credentials from the OneBucket server using the STS API call `AssumeRoleWithWebIdentity`.
 
 ```
 $ go run docs/sts/web-identity.go -cid account -csec 072e7f00-4289-469c-9ab2-bbe843c7f5a8  -config-ep "http://CASDOOR_ENDPOINT/.well-known/openid-configuration" -port 8888
@@ -102,15 +109,14 @@ This will open the login page of Casdoor, upon successful login, STS credentials
 }
 ```
 
-### Using MinIO Console
+### Using OneBucket Console
 
-- Open MinIO URL on the browser, lets say <http://localhost:9000/>
+- Open OneBucket URL on the browser, lets say <http://localhost:9000/>
 - Click on `Login with SSO`
-- User will be redirected to the Casdoor user login page, upon successful login the user will be redirected to MinIO page and logged in automatically,
+- User will be redirected to the Casdoor user login page, upon successful login the user will be redirected to OneBucket page and logged in automatically,
   the user should see now the buckets and objects they have access to.
 
 ## Explore Further
 
-- [Casdoor MinIO Integration](https://casdoor.org/docs/integration/minio)
-- [MinIO STS Quickstart Guide](https://docs.min.io/community/minio-object-store/developers/security-token-service.html)
-- [The MinIO documentation website](https://docs.min.io/community/minio-object-store/index.html)
+- [Casdoor MinIO Integration](https://casdoor.org/docs/integration/minio) (written for upstream MinIO)
+- [OneBucket STS Quickstart Guide](README.md)

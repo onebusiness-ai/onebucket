@@ -15,7 +15,7 @@
       }
     ]
   },
-  "description": "MinIO Grafana Dashboard - https://min.io/",
+  "description": "OneBucket Grafana Dashboard",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "gnetId": 15306,
@@ -27,7 +27,7 @@
       "includeVars": true,
       "keepTime": true,
       "tags": [
-        "minio"
+        "onebucket"
       ],
       "type": "dashboards"
     }
@@ -4135,7 +4135,7 @@
   "refresh": "",
   "schemaVersion": 39,
   "tags": [
-    "minio"
+    "onebucket"
   ],
   "templating": {
     "list": [
@@ -4207,7 +4207,7 @@
     ]
   },
   "timezone": "",
-  "title": "MinIO Bucket Dashboard",
+  "title": "OneBucket Bucket Dashboard",
   "uid": "TgmJnqnnk2",
   "version": 1,
   "weekStart": ""

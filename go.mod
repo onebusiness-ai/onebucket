@@ -274,3 +274,49 @@ require (
 	google.golang.org/grpc v1.72.0 // indirect
 	google.golang.org/protobuf v1.36.6 // indirect
 )
+
+replace github.com/minio/cli => ./modules/cli
+
+replace github.com/minio/colorjson => ./modules/colorjson
+
+replace github.com/minio/console => ./modules/console
+
+replace github.com/minio/crc64nvme => ./modules/crc64nvme
+
+replace github.com/minio/csvparser => ./modules/csvparser
+
+replace github.com/minio/dnscache => ./modules/dnscache
+
+replace github.com/minio/dperf => ./modules/dperf
+
+replace github.com/minio/filepath => ./modules/filepath
+
+replace github.com/minio/highwayhash => ./modules/highwayhash
+
+replace github.com/minio/kms-go/kes => ./modules/kms-go/kes
+
+replace github.com/minio/kms-go/kms => ./modules/kms-go/kms
+
+replace github.com/minio/madmin-go/v3 => ./modules/madmin-go
+
+replace github.com/minio/mc => ./modules/mc
+
+replace github.com/minio/md5-simd => ./modules/md5-simd
+
+replace github.com/minio/minio-go/v7 => ./modules/minio-go
+
+replace github.com/minio/mux => ./modules/mux
+
+replace github.com/minio/pkg/v3 => ./modules/pkg
+
+replace github.com/minio/selfupdate => ./modules/selfupdate
+
+replace github.com/minio/simdjson-go => ./modules/simdjson-go
+
+replace github.com/minio/sio => ./modules/sio
+
+replace github.com/minio/websocket => ./modules/websocket
+
+replace github.com/minio/xxml => ./modules/xxml
+
+replace github.com/minio/zipindex => ./modules/zipindex

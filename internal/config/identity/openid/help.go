@@ -69,7 +69,7 @@ var (
 		},
 		config.HelpKV{
 			Key:         Vendor,
-			Description: `Specify vendor type for vendor specific behavior to checking validity of temporary credentials and service accounts on MinIO` + defaultHelpPostfix(Vendor),
+			Description: `Specify vendor type for vendor specific behavior to checking validity of temporary credentials and service accounts on OneBucket` + defaultHelpPostfix(Vendor),
 			Optional:    true,
 			Type:        "string",
 		},
@@ -105,7 +105,7 @@ var (
 		},
 		config.HelpKV{
 			Key:         RedirectURI,
-			Description: `[DEPRECATED use env 'MINIO_BROWSER_REDIRECT_URL'] Configure custom redirect_uri for OpenID login flow callback` + defaultHelpPostfix(RedirectURI),
+			Description: `[DEPRECATED use env 'ONEBUCKET_BROWSER_REDIRECT_URL'] Configure custom redirect_uri for OpenID login flow callback` + defaultHelpPostfix(RedirectURI),
 			Optional:    true,
 			Type:        "string",
 		},

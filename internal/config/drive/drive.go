@@ -27,9 +27,9 @@ import (
 
 // Drive specific timeout environment variables
 const (
-	EnvMaxDriveTimeout       = "MINIO_DRIVE_MAX_TIMEOUT"
-	EnvMaxDriveTimeoutLegacy = "_MINIO_DRIVE_MAX_TIMEOUT"
-	EnvMaxDiskTimeoutLegacy  = "_MINIO_DISK_MAX_TIMEOUT"
+	EnvMaxDriveTimeout       = "ONEBUCKET_DRIVE_MAX_TIMEOUT"
+	EnvMaxDriveTimeoutLegacy = "_ONEBUCKET_DRIVE_MAX_TIMEOUT"
+	EnvMaxDiskTimeoutLegacy  = "_ONEBUCKET_DISK_MAX_TIMEOUT"
 )
 
 // DefaultKVS - default KVS for drive

@@ -1,4 +1,11 @@
-# Deploy MinIO on Chrooted Environment [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io) [![Docker Pulls](https://img.shields.io/docker/pulls/minio/minio.svg?maxAge=604800)](https://hub.docker.com/r/minio/minio/)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
+
+# Deploy OneBucket on Chrooted Environment
 
 Chroot allows user based namespace isolation on many standard Linux deployments.
 
@@ -7,25 +14,25 @@ Chroot allows user based namespace isolation on many standard Linux deployments.
 - Familiarity with [chroot](http://man7.org/linux/man-pages/man2/chroot.2.html)
 - Chroot installed on your machine.
 
-## 2. Install MinIO in Chroot
+## 2. Install OneBucket in Chroot
 
-> **Note:** MinIO community edition is now distributed as source code only. Pre-compiled binaries are no longer provided for new releases.
+> **Note:** OneBucket is distributed as source code only. There are no pre-compiled binaries.
 
-Build MinIO from source and install it in the chroot directory:
+Build OneBucket from a clone of this repository and install it in the chroot directory:
 
 ```sh
-# Build MinIO from source
-go install github.com/minio/minio@latest
+# Build OneBucket from source, in the root of the repository
+CGO_ENABLED=0 go build -o onebucket .
 
 # Create the bin directory in your chroot
 mkdir -p /mnt/export/${USER}/bin
 
 # Copy the built binary to the chroot directory
-cp $(go env GOPATH)/bin/minio /mnt/export/${USER}/bin/minio
-chmod +x /mnt/export/${USER}/bin/minio
+cp onebucket /mnt/export/${USER}/bin/onebucket
+chmod +x /mnt/export/${USER}/bin/onebucket
 ```
 
-Alternatively, if you have an existing legacy binary, you can still use it, but note that it will not receive updates.
+`CGO_ENABLED=0` produces a statically linked binary, which does not need any shared libraries inside the chroot.
 
 Bind your `proc` mount to the target chroot directory
 
@@ -33,12 +40,12 @@ Bind your `proc` mount to the target chroot directory
 sudo mount --bind /proc /mnt/export/${USER}/proc
 ```
 
-## 3. Run Standalone MinIO in Chroot
+## 3. Run Standalone OneBucket in Chroot
 
 ### GNU/Linux
 
 ```sh
-sudo chroot --userspec username:group /mnt/export/${USER} /bin/minio --config-dir=/.minio server /data
+sudo chroot --userspec username:group /mnt/export/${USER} /bin/onebucket --config-dir=/.minio server /data
 
 Endpoint:  http://192.168.1.92:9000  http://65.19.167.92:9000
 AccessKey: MVPSPBW4NP2CMV1W3TXD
@@ -51,8 +58,6 @@ Instance is now accessible on the host at port 9000, proceed to access the Web b
 
 ## Explore Further
 
-- [MinIO Erasure Code Overview](https://docs.min.io/community/minio-object-store/operations/concepts/erasure-coding.html)
-- [Use `mc` with MinIO Server](https://docs.min.io/community/minio-object-store/reference/minio-mc.html)
-- [Use `aws-cli` with MinIO Server](https://docs.min.io/community/minio-object-store/integrations/aws-cli-with-minio.html)
-- [Use `minio-go` SDK with MinIO Server](https://docs.min.io/community/minio-object-store/developers/go/minio-go.html)
-- [The MinIO documentation website](https://docs.min.io/community/minio-object-store/index.html)
+- [OneBucket Erasure Code Overview](../erasure/README.md)
+- [Use `mc` with OneBucket Server](../../modules/mc/README.md)
+- [Use `minio-go` SDK with OneBucket Server](../../modules/minio-go/README.md)

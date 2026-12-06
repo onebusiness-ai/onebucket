@@ -8,14 +8,14 @@ x-minio-common: &minio-common
     - "9000"
     - "9001"
   environment:
-    MINIO_CI_CD: 1
+    ONEBUCKET_CI_CD: 1
   healthcheck:
     test: ["CMD", "mc", "ready", "local"]
     interval: 5s
     timeout: 5s
     retries: 5
 
-# starts 4 docker containers running minio server instances.
+# starts 4 docker containers running onebucket server instances.
 # using nginx reverse proxy, load balancing, you can access
 # it through port 9000.
 services:

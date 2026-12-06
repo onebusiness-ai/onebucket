@@ -43,11 +43,11 @@ const (
 	WebhookClientCert = "client_cert"
 	WebhookClientKey  = "client_key"
 
-	EnvWebhookEnable     = "MINIO_LAMBDA_WEBHOOK_ENABLE"
-	EnvWebhookEndpoint   = "MINIO_LAMBDA_WEBHOOK_ENDPOINT"
-	EnvWebhookAuthToken  = "MINIO_LAMBDA_WEBHOOK_AUTH_TOKEN"
-	EnvWebhookClientCert = "MINIO_LAMBDA_WEBHOOK_CLIENT_CERT"
-	EnvWebhookClientKey  = "MINIO_LAMBDA_WEBHOOK_CLIENT_KEY"
+	EnvWebhookEnable     = "ONEBUCKET_LAMBDA_WEBHOOK_ENABLE"
+	EnvWebhookEndpoint   = "ONEBUCKET_LAMBDA_WEBHOOK_ENDPOINT"
+	EnvWebhookAuthToken  = "ONEBUCKET_LAMBDA_WEBHOOK_AUTH_TOKEN"
+	EnvWebhookClientCert = "ONEBUCKET_LAMBDA_WEBHOOK_CLIENT_CERT"
+	EnvWebhookClientKey  = "ONEBUCKET_LAMBDA_WEBHOOK_CLIENT_KEY"
 )
 
 // WebhookArgs - Webhook target arguments.

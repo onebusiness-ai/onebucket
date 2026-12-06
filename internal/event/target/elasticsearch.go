@@ -52,14 +52,14 @@ const (
 	ElasticUsername   = "username"
 	ElasticPassword   = "password"
 
-	EnvElasticEnable     = "MINIO_NOTIFY_ELASTICSEARCH_ENABLE"
-	EnvElasticFormat     = "MINIO_NOTIFY_ELASTICSEARCH_FORMAT"
-	EnvElasticURL        = "MINIO_NOTIFY_ELASTICSEARCH_URL"
-	EnvElasticIndex      = "MINIO_NOTIFY_ELASTICSEARCH_INDEX"
-	EnvElasticQueueDir   = "MINIO_NOTIFY_ELASTICSEARCH_QUEUE_DIR"
-	EnvElasticQueueLimit = "MINIO_NOTIFY_ELASTICSEARCH_QUEUE_LIMIT"
-	EnvElasticUsername   = "MINIO_NOTIFY_ELASTICSEARCH_USERNAME"
-	EnvElasticPassword   = "MINIO_NOTIFY_ELASTICSEARCH_PASSWORD"
+	EnvElasticEnable     = "ONEBUCKET_NOTIFY_ELASTICSEARCH_ENABLE"
+	EnvElasticFormat     = "ONEBUCKET_NOTIFY_ELASTICSEARCH_FORMAT"
+	EnvElasticURL        = "ONEBUCKET_NOTIFY_ELASTICSEARCH_URL"
+	EnvElasticIndex      = "ONEBUCKET_NOTIFY_ELASTICSEARCH_INDEX"
+	EnvElasticQueueDir   = "ONEBUCKET_NOTIFY_ELASTICSEARCH_QUEUE_DIR"
+	EnvElasticQueueLimit = "ONEBUCKET_NOTIFY_ELASTICSEARCH_QUEUE_LIMIT"
+	EnvElasticUsername   = "ONEBUCKET_NOTIFY_ELASTICSEARCH_USERNAME"
+	EnvElasticPassword   = "ONEBUCKET_NOTIFY_ELASTICSEARCH_PASSWORD"
 )
 
 // ESSupportStatus is a typed string representing the support status for
@@ -331,7 +331,7 @@ func (target *ElasticsearchTarget) checkAndInitClient(ctx context.Context) error
 		return errors.New("unable to determine support status of ES (should not happen)")
 
 	case ESSDeprecated:
-		return errors.New("there is no currently deprecated version of ES in MinIO")
+		return errors.New("there is no currently deprecated version of ES in OneBucket")
 
 	case ESSSupported:
 		target.client = clientV7

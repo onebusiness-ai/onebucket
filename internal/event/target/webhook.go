@@ -51,13 +51,13 @@ const (
 	WebhookClientCert = "client_cert"
 	WebhookClientKey  = "client_key"
 
-	EnvWebhookEnable     = "MINIO_NOTIFY_WEBHOOK_ENABLE"
-	EnvWebhookEndpoint   = "MINIO_NOTIFY_WEBHOOK_ENDPOINT"
-	EnvWebhookAuthToken  = "MINIO_NOTIFY_WEBHOOK_AUTH_TOKEN"
-	EnvWebhookQueueDir   = "MINIO_NOTIFY_WEBHOOK_QUEUE_DIR"
-	EnvWebhookQueueLimit = "MINIO_NOTIFY_WEBHOOK_QUEUE_LIMIT"
-	EnvWebhookClientCert = "MINIO_NOTIFY_WEBHOOK_CLIENT_CERT"
-	EnvWebhookClientKey  = "MINIO_NOTIFY_WEBHOOK_CLIENT_KEY"
+	EnvWebhookEnable     = "ONEBUCKET_NOTIFY_WEBHOOK_ENABLE"
+	EnvWebhookEndpoint   = "ONEBUCKET_NOTIFY_WEBHOOK_ENDPOINT"
+	EnvWebhookAuthToken  = "ONEBUCKET_NOTIFY_WEBHOOK_AUTH_TOKEN"
+	EnvWebhookQueueDir   = "ONEBUCKET_NOTIFY_WEBHOOK_QUEUE_DIR"
+	EnvWebhookQueueLimit = "ONEBUCKET_NOTIFY_WEBHOOK_QUEUE_LIMIT"
+	EnvWebhookClientCert = "ONEBUCKET_NOTIFY_WEBHOOK_CLIENT_CERT"
+	EnvWebhookClientKey  = "ONEBUCKET_NOTIFY_WEBHOOK_CLIENT_KEY"
 )
 
 // WebhookArgs - Webhook target arguments.

@@ -1,8 +1,15 @@
-# OPA Quickstart Guide [![Slack](https://slack.minio.io/slack?type=svg)](https://slack.minio.io)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-OPA is a lightweight general-purpose policy engine that can be co-located with MinIO server, in this document we talk about how to use OPA HTTP API to authorize requests. It can be used with any type of credentials (STS based like OpenID or LDAP, regular IAM users or service accounts).
+# OPA Quickstart Guide
 
-OPA is enabled through MinIO's Access Management Plugin feature.
+OPA is a lightweight general-purpose policy engine that can be co-located with OneBucket server, in this document we talk about how to use OPA HTTP API to authorize requests. It can be used with any type of credentials (STS based like OpenID or LDAP, regular IAM users or service accounts).
+
+OPA is enabled through OneBucket's Access Management Plugin feature.
 
 ## Get started
 
@@ -51,16 +58,16 @@ curl -X PUT --data-binary @example.rego \
   localhost:8181/v1/policies/putobject
 ```
 
-### 4. Setup MinIO with OPA
+### 4. Setup OneBucket with OPA
 
-Set the `MINIO_POLICY_PLUGIN_URL` as the endpoint that MinIO should send authorization requests to. Then start the server.
+Set the `ONEBUCKET_POLICY_PLUGIN_URL` as the endpoint that OneBucket should send authorization requests to. Then start the server.
 
 ```sh
-export MINIO_POLICY_PLUGIN_URL=http://localhost:8181/v1/data/httpapi/authz/allow
-export MINIO_CI_CD=1
-export MINIO_ROOT_USER=minio
-export MINIO_ROOT_PASSWORD=minio123
-minio server /mnt/data
+export ONEBUCKET_POLICY_PLUGIN_URL=http://localhost:8181/v1/data/httpapi/authz/allow
+export ONEBUCKET_CI_CD=1
+export ONEBUCKET_ROOT_USER=minio
+export ONEBUCKET_ROOT_PASSWORD=minio123
+onebucket server /mnt/data
 ```
 
 ### 5. Test with a regular IAM user

@@ -1,8 +1,15 @@
-# Perform S3 operations in a ZIP content[![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io) [![Docker Pulls](https://img.shields.io/docker/pulls/minio/minio.svg?maxAge=604800)](https://hub.docker.com/r/minio/minio/)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
+
+# Perform S3 operations in a ZIP content
 
 ## Overview
 
-MinIO implements an S3 extension to list, stat and download files inside a ZIP file stored in any bucket. A perfect use case scenario is when you have a lot of small files archived in multiple ZIP files. Uploading them is faster than uploading small files individually. Besides, your S3 applications will be able to access to the data with little performance overhead.
+OneBucket implements an S3 extension to list, stat and download files inside a ZIP file stored in any bucket. A perfect use case scenario is when you have a lot of small files archived in multiple ZIP files. Uploading them is faster than uploading small files individually. Besides, your S3 applications will be able to access to the data with little performance overhead.
 
 The main limitation is that to update or delete content of a file inside a ZIP file the entire ZIP file must be replaced.
 
@@ -23,9 +30,9 @@ All properties except the file size are tied to the zip file. This means that mo
 
 ## Code Examples
 
-[Using minio-go library](https://github.com/minio/minio/blob/master/docs/extensions/s3zip/examples/minio-go/main.go)
-[Using AWS JS SDK v2](https://github.com/minio/minio/blob/master/docs/extensions/s3zip/examples/aws-js/main.js)
-[Using boto3](https://github.com/minio/minio/blob/master/docs/extensions/s3zip/examples/boto3/main.py)
+[Using minio-go library](examples/minio-go/main.go)
+[Using AWS JS SDK v2](examples/aws-js/main.js)
+[Using boto3](examples/boto3/main.py)
 
 ## Requirements and limits
 

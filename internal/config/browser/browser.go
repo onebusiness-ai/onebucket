@@ -39,11 +39,11 @@ const (
 	// browserReferrerPolicy setting name for Referrer-Policy response header
 	browserReferrerPolicy = "referrer_policy"
 
-	EnvBrowserCSPPolicy             = "MINIO_BROWSER_CONTENT_SECURITY_POLICY"
-	EnvBrowserHSTSSeconds           = "MINIO_BROWSER_HSTS_SECONDS"
-	EnvBrowserHSTSIncludeSubdomains = "MINIO_BROWSER_HSTS_INCLUDE_SUB_DOMAINS"
-	EnvBrowserHSTSPreload           = "MINIO_BROWSER_HSTS_PRELOAD"
-	EnvBrowserReferrerPolicy        = "MINIO_BROWSER_REFERRER_POLICY"
+	EnvBrowserCSPPolicy             = "ONEBUCKET_BROWSER_CONTENT_SECURITY_POLICY"
+	EnvBrowserHSTSSeconds           = "ONEBUCKET_BROWSER_HSTS_SECONDS"
+	EnvBrowserHSTSIncludeSubdomains = "ONEBUCKET_BROWSER_HSTS_INCLUDE_SUB_DOMAINS"
+	EnvBrowserHSTSPreload           = "ONEBUCKET_BROWSER_HSTS_PRELOAD"
+	EnvBrowserReferrerPolicy        = "ONEBUCKET_BROWSER_REFERRER_POLICY"
 )
 
 // DefaultKVS - default storage class config
@@ -51,7 +51,7 @@ var (
 	DefaultKVS = config.KVS{
 		config.KV{
 			Key:   browserCSPPolicy,
-			Value: "default-src 'self' 'unsafe-eval' 'unsafe-inline'; script-src 'self' https://unpkg.com;  connect-src 'self' https://unpkg.com;",
+			Value: "default-src 'self' 'unsafe-eval' 'unsafe-inline'; script-src 'self';  connect-src 'self';",
 		},
 		config.KV{
 			Key:   browserHSTSSeconds,

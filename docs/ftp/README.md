@@ -1,6 +1,13 @@
-# MinIO FTP/SFTP Server
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-MinIO natively supports FTP/SFTP protocol, this allows any ftp/sftp client to upload and download files.
+# OneBucket FTP/SFTP Server
+
+OneBucket natively supports FTP/SFTP protocol, this allows any ftp/sftp client to upload and download files.
 
 Currently supported `FTP/SFTP` operations are as follows:
 
@@ -15,7 +22,7 @@ Currently supported `FTP/SFTP` operations are as follows:
 | append              | no        |
 | rename              | no        |
 
-MinIO supports following FTP/SFTP based protocols to access and manage data.
+OneBucket supports following FTP/SFTP based protocols to access and manage data.
 
 - Secure File Transfer Protocol (SFTP) – Defined by the Internet Engineering Task Force (IETF) as an
   extended version of SSH 2.0, allowing file transfer over SSH and for use with Transport Layer
@@ -41,7 +48,7 @@ MinIO supports following FTP/SFTP based protocols to access and manage data.
   - OpenID/OIDC service accounts
 
 - On versioned buckets, FTP/SFTP only operates on latest objects, if you need to retrieve
-  an older version you must use an `S3 API client` such as [`mc`](https://github.com/minio/mc).
+  an older version you must use an `S3 API client` such as [`mc`](../../modules/mc/README.md).
 
 - All features currently used by your buckets will work as is without any changes
   - SSE (Server Side Encryption)
@@ -58,10 +65,10 @@ MinIO supports following FTP/SFTP based protocols to access and manage data.
 
 ## Usage
 
-Start MinIO in a distributed setup, with 'ftp/sftp' enabled.
+Start OneBucket in a distributed setup, with 'ftp/sftp' enabled.
 
 ```
-minio server http://server{1...4}/disk{1...4}
+onebucket server http://server{1...4}/disk{1...4}
    --ftp="address=:8021" --ftp="passive-port-range=30000-40000" \
    --sftp="address=:8022" --sftp="ssh-private-key=/home/miniouser/.ssh/id_rsa"
 ...
@@ -73,7 +80,7 @@ Following example shows connecting via ftp client using `minioadmin` credentials
 ```
 ftp localhost -P 8021
 Connected to localhost.
-220 Welcome to MinIO FTP Server
+220 Welcome to OneBucket FTP Server
 Name (localhost:user): minioadmin
 331 User name ok, password required
 Password:
@@ -163,7 +170,7 @@ Unlike SFTP server, FTP server is insecure by default. To operate under TLS mode
 --ftp="tls-private-key=path/to/private.key" --ftp="tls-public-cert=path/to/public.crt"
 ```
 
-> NOTE: if MinIO distributed setup is already configured to run under TLS, FTP will automatically use the relevant
+> NOTE: if OneBucket distributed setup is already configured to run under TLS, FTP will automatically use the relevant
 > certs from the server certificate chain, this is mainly to add simplicity of setup. However if you wish to terminate
 > TLS certificates via a different domain for your FTP servers you may choose the above command line options.
 

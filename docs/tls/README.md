@@ -1,19 +1,26 @@
-# How to secure access to MinIO server with TLS [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-This guide explains how to configure MinIO Server with TLS certificates on Linux and Windows platforms.
+# How to secure access to OneBucket server with TLS
 
-1. [Install MinIO Server](#install-minio-server)
-2. [Use an Existing Key and Certificate with MinIO](#use-an-existing-key-and-certificate-with-minio)
-3. [Generate and use Self-signed Keys and Certificates with MinIO](#generate-use-self-signed-keys-certificates)
-4. [Install Certificates from Third-party CAs](#install-certificates-from-third-party-cas)
+This guide explains how to configure OneBucket Server with TLS certificates on Linux and Windows platforms.
 
-## 1. Install MinIO Server
+1. [Install OneBucket Server](#1-install-onebucket-server)
+2. [Use an Existing Key and Certificate with OneBucket](#2-use-an-existing-key-and-certificate-with-onebucket)
+3. [Generate and use Self-signed Keys and Certificates with OneBucket](#3-generate-and-use-self-signed-keys-and-certificates-with-onebucket)
+4. [Install Certificates from Third-party CAs](#4-install-certificates-from-third-party-cas)
 
-Install MinIO Server using the instructions in the [MinIO Quickstart Guide](https://docs.min.io/community/minio-object-store/operations/deployments/baremetal-deploy-minio-on-redhat-linux.html).
+## 1. Install OneBucket Server
 
-## 2. Use an Existing Key and Certificate with MinIO
+Install OneBucket Server using the instructions in the [OneBucket Quickstart Guide](../../README.md).
 
-This section describes how to use a private key and public certificate that have been obtained from a certificate authority (CA). If these files have not been obtained, skip to [3. Generate Self-signed Certificates](#generate-use-self-signed-keys-certificates) or generate them with [Let's Encrypt](https://letsencrypt.org) using these instructions: [Generate Let's Encrypt certificate using Certbot for MinIO](https://docs.min.io/community/minio-object-store/integrations/generate-lets-encrypt-certificate-using-certbot-for-minio.html). For more about TLS and certificates in MinIO, see the [Network Encryption documentation](https://docs.min.io/community/minio-object-store/operations/network-encryption.html).
+## 2. Use an Existing Key and Certificate with OneBucket
+
+This section describes how to use a private key and public certificate that have been obtained from a certificate authority (CA). If these files have not been obtained, skip to [3. Generate Self-signed Certificates](#3-generate-and-use-self-signed-keys-and-certificates-with-onebucket) or generate them with [Let's Encrypt](https://letsencrypt.org).
 
 Copy the existing private key and public certificate to the `certs` directory. The default certs directory is:
 
@@ -26,23 +33,22 @@ Copy the existing private key and public certificate to the `certs` directory. T
 * Inside the `certs` directory, the private key must by named `private.key` and the public key must be named `public.crt`.
 * A certificate signed by a CA contains information about the issued identity (e.g. name, expiry, public key) and any intermediate certificates. The root CA is not included.
 
-## 3. Generate and use Self-signed Keys and Certificates with MinIO
+## 3. Generate and use Self-signed Keys and Certificates with OneBucket
 
 This section describes how to generate a self-signed certificate using various tools:
 
-* 3.1 [Use certgen to Generate a Certificate](#using-go)
-* 3.2 [Use OpenSSL to Generate a Certificate](#using-open-ssl)
-* 3.3 [Use OpenSSL (with IP address) to Generate a Certificate](#using-open-ssl-with-ip)
-* 3.4 [Use GnuTLS (for Windows) to Generate a Certificate](#using-gnu-tls)
+* 3.1 [Use certgen to Generate a Certificate](#31-use-certgen-to-generate-a-certificate)
+* 3.2 [Use OpenSSL to Generate a Certificate](#32-use-openssl-to-generate-a-certificate)
+* 3.3 [Use GnuTLS (for Windows) to Generate a Certificate](#33-use-gnutls-for-windows-to-generate-a-certificate)
 
 **Note:**
 
-* MinIO only supports keys and certificates in PEM format on Linux and Windows.
-* MinIO doesn't currently support PFX certificates.
+* OneBucket only supports keys and certificates in PEM format on Linux and Windows.
+* OneBucket doesn't currently support PFX certificates.
 
 ### 3.1 Use `certgen` to Generate a Certificate
 
-Download [`certgen`](https://github.com/minio/certgen/releases/latest) for your specific operating system and platform.
+Download [`certgen`](https://github.com/minio/certgen/releases/latest), a separate tool published by MinIO, Inc., for your specific operating system and platform. Any other tool that produces PEM encoded certificates, such as OpenSSL below, works equally well.
 
 `certgen` is a simple *Go* tool to generate self-signed certificates, and provides SAN certificates with DNS and IP entries:
 
@@ -109,13 +115,13 @@ Alternatively, use the following command to generate a private RSA key protected
 openssl genrsa -aes256 -passout pass:PASSWORD -out private.key 2048
 ```
 
-**Note:** When using a password-protected private key, the password must be provided through the environment variable `MINIO_CERT_PASSWD` using the following command:
+**Note:** When using a password-protected private key, the password must be provided through the environment variable `ONEBUCKET_CERT_PASSWD` using the following command:
 
 ```sh
-export MINIO_CERT_PASSWD=<PASSWORD>
+export ONEBUCKET_CERT_PASSWD=<PASSWORD>
 ```
 
-The default OpenSSL format for private encrypted keys is PKCS-8, but MinIO only supports PKCS-1. An RSA key that has been formatted with PKCS-8 can be converted to PKCS-1 using the following command:
+The default OpenSSL format for private encrypted keys is PKCS-8, but OneBucket only supports PKCS-1. An RSA key that has been formatted with PKCS-8 can be converted to PKCS-1 using the following command:
 
 ```sh
 openssl rsa -in private-pkcs8-key.key -aes256 -passout pass:PASSWORD -out private.key
@@ -230,15 +236,12 @@ certtool.exe --generate-self-signed --load-privkey private.key --template cert.c
 
 ## 4. Install Certificates from Third-party CAs
 
-MinIO can connect to other servers, including MinIO nodes or other server types such as NATs and Redis. If these servers use certificates that were not registered with a known CA, add trust for these certificates to MinIO Server by placing these certificates under one of the following MinIO configuration paths:
+OneBucket can connect to other servers, including OneBucket nodes or other server types such as NATs and Redis. If these servers use certificates that were not registered with a known CA, add trust for these certificates to OneBucket Server by placing these certificates under one of the following OneBucket configuration paths:
 
 * **Linux:** `~/.minio/certs/CAs/`
 * **Windows**: `C:\Users\<Username>\.minio\certs\CAs`
 
 ## Explore Further
 
-* [TLS Configuration for MinIO server on Kubernetes](https://github.com/minio/minio/tree/master/docs/tls/kubernetes)
-* [MinIO Client Complete Guide](https://docs.min.io/community/minio-object-store/reference/minio-mc.html)
-* [MinIO Network Encryption Overview](https://docs.min.io/community/minio-object-store/operations/network-encryption.html)
-* [Generate Let's Encrypt Certificate](https://docs.min.io/community/minio-object-store/integrations/generate-lets-encrypt-certificate-using-certbot-for-minio.html)
-* [Setup nginx Proxy with MinIO Server](https://docs.min.io/community/minio-object-store/integrations/setup-nginx-proxy-with-minio.html)
+* [TLS Configuration for OneBucket server on Kubernetes](kubernetes/README.md)
+* [MinIO Client Complete Guide](../../modules/mc/README.md)

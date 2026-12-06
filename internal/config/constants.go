@@ -24,65 +24,65 @@ const (
 
 // Top level common ENVs
 const (
-	EnvAccessKey    = "MINIO_ACCESS_KEY"
-	EnvSecretKey    = "MINIO_SECRET_KEY"
-	EnvRootUser     = "MINIO_ROOT_USER"
-	EnvRootPassword = "MINIO_ROOT_PASSWORD"
+	EnvAccessKey    = "ONEBUCKET_ACCESS_KEY"
+	EnvSecretKey    = "ONEBUCKET_SECRET_KEY"
+	EnvRootUser     = "ONEBUCKET_ROOT_USER"
+	EnvRootPassword = "ONEBUCKET_ROOT_PASSWORD"
 
 	// Legacy files
-	EnvAccessKeyFile = "MINIO_ACCESS_KEY_FILE"
-	EnvSecretKeyFile = "MINIO_SECRET_KEY_FILE"
+	EnvAccessKeyFile = "ONEBUCKET_ACCESS_KEY_FILE"
+	EnvSecretKeyFile = "ONEBUCKET_SECRET_KEY_FILE"
 
 	// Current files
-	EnvRootUserFile     = "MINIO_ROOT_USER_FILE"
-	EnvRootPasswordFile = "MINIO_ROOT_PASSWORD_FILE"
+	EnvRootUserFile     = "ONEBUCKET_ROOT_USER_FILE"
+	EnvRootPasswordFile = "ONEBUCKET_ROOT_PASSWORD_FILE"
 
 	// Set all config environment variables from 'config.env'
 	// if necessary. Overrides all previous settings and also
 	// overrides all environment values passed from
 	// 'podman run -e ENV=value'
-	EnvConfigEnvFile = "MINIO_CONFIG_ENV_FILE"
+	EnvConfigEnvFile = "ONEBUCKET_CONFIG_ENV_FILE"
 
-	EnvBrowser    = "MINIO_BROWSER"
-	EnvDomain     = "MINIO_DOMAIN"
-	EnvPublicIPs  = "MINIO_PUBLIC_IPS"
-	EnvFSOSync    = "MINIO_FS_OSYNC"
-	EnvArgs       = "MINIO_ARGS"
-	EnvVolumes    = "MINIO_VOLUMES"
-	EnvDNSWebhook = "MINIO_DNS_WEBHOOK_ENDPOINT"
+	EnvBrowser    = "ONEBUCKET_BROWSER"
+	EnvDomain     = "ONEBUCKET_DOMAIN"
+	EnvPublicIPs  = "ONEBUCKET_PUBLIC_IPS"
+	EnvFSOSync    = "ONEBUCKET_FS_OSYNC"
+	EnvArgs       = "ONEBUCKET_ARGS"
+	EnvVolumes    = "ONEBUCKET_VOLUMES"
+	EnvDNSWebhook = "ONEBUCKET_DNS_WEBHOOK_ENDPOINT"
 
-	EnvSiteName   = "MINIO_SITE_NAME"
-	EnvSiteRegion = "MINIO_SITE_REGION"
+	EnvSiteName   = "ONEBUCKET_SITE_NAME"
+	EnvSiteRegion = "ONEBUCKET_SITE_REGION"
 
-	EnvMinIOSubnetLicense = "MINIO_SUBNET_LICENSE" // Deprecated Dec 2021
-	EnvMinIOSubnetAPIKey  = "MINIO_SUBNET_API_KEY"
-	EnvMinIOSubnetProxy   = "MINIO_SUBNET_PROXY"
+	EnvMinIOSubnetLicense = "ONEBUCKET_SUBNET_LICENSE" // Deprecated Dec 2021
+	EnvMinIOSubnetAPIKey  = "ONEBUCKET_SUBNET_API_KEY"
+	EnvMinIOSubnetProxy   = "ONEBUCKET_SUBNET_PROXY"
 
-	EnvMinIOCallhomeEnable    = "MINIO_CALLHOME_ENABLE"
-	EnvMinIOCallhomeFrequency = "MINIO_CALLHOME_FREQUENCY"
+	EnvMinIOCallhomeEnable    = "ONEBUCKET_CALLHOME_ENABLE"
+	EnvMinIOCallhomeFrequency = "ONEBUCKET_CALLHOME_FREQUENCY"
 
-	EnvMinIOServerURL             = "MINIO_SERVER_URL"
-	EnvBrowserRedirect            = "MINIO_BROWSER_REDIRECT" // On by default
-	EnvBrowserRedirectURL         = "MINIO_BROWSER_REDIRECT_URL"
-	EnvRootDriveThresholdSize     = "MINIO_ROOTDRIVE_THRESHOLD_SIZE"
-	EnvRootDiskThresholdSize      = "MINIO_ROOTDISK_THRESHOLD_SIZE" // Deprecated Sep 2023
-	EnvBrowserLoginAnimation      = "MINIO_BROWSER_LOGIN_ANIMATION"
-	EnvBrowserSessionDuration     = "MINIO_BROWSER_SESSION_DURATION" // Deprecated after November 2023
-	EnvMinioStsDuration           = "MINIO_STS_DURATION"
-	EnvMinIOLogQueryURL           = "MINIO_LOG_QUERY_URL"
-	EnvMinIOLogQueryAuthToken     = "MINIO_LOG_QUERY_AUTH_TOKEN"
-	EnvMinIOPrometheusURL         = "MINIO_PROMETHEUS_URL"
-	EnvMinIOPrometheusJobID       = "MINIO_PROMETHEUS_JOB_ID"
-	EnvMinIOPrometheusExtraLabels = "MINIO_PROMETHEUS_EXTRA_LABELS"
-	EnvMinIOPrometheusAuthToken   = "MINIO_PROMETHEUS_AUTH_TOKEN"
-	EnvConsoleDebugLogLevel       = "MINIO_CONSOLE_DEBUG_LOGLEVEL"
+	EnvMinIOServerURL             = "ONEBUCKET_SERVER_URL"
+	EnvBrowserRedirect            = "ONEBUCKET_BROWSER_REDIRECT" // On by default
+	EnvBrowserRedirectURL         = "ONEBUCKET_BROWSER_REDIRECT_URL"
+	EnvRootDriveThresholdSize     = "ONEBUCKET_ROOTDRIVE_THRESHOLD_SIZE"
+	EnvRootDiskThresholdSize      = "ONEBUCKET_ROOTDISK_THRESHOLD_SIZE" // Deprecated Sep 2023
+	EnvBrowserLoginAnimation      = "ONEBUCKET_BROWSER_LOGIN_ANIMATION"
+	EnvBrowserSessionDuration     = "ONEBUCKET_BROWSER_SESSION_DURATION" // Deprecated after November 2023
+	EnvMinioStsDuration           = "ONEBUCKET_STS_DURATION"
+	EnvMinIOLogQueryURL           = "ONEBUCKET_LOG_QUERY_URL"
+	EnvMinIOLogQueryAuthToken     = "ONEBUCKET_LOG_QUERY_AUTH_TOKEN"
+	EnvMinIOPrometheusURL         = "ONEBUCKET_PROMETHEUS_URL"
+	EnvMinIOPrometheusJobID       = "ONEBUCKET_PROMETHEUS_JOB_ID"
+	EnvMinIOPrometheusExtraLabels = "ONEBUCKET_PROMETHEUS_EXTRA_LABELS"
+	EnvMinIOPrometheusAuthToken   = "ONEBUCKET_PROMETHEUS_AUTH_TOKEN"
+	EnvConsoleDebugLogLevel       = "ONEBUCKET_CONSOLE_DEBUG_LOGLEVEL"
 
-	EnvUpdate = "MINIO_UPDATE"
+	EnvUpdate = "ONEBUCKET_UPDATE"
 
-	EnvEndpoints  = "MINIO_ENDPOINTS"   // legacy
-	EnvWorm       = "MINIO_WORM"        // legacy
-	EnvRegion     = "MINIO_REGION"      // legacy
-	EnvRegionName = "MINIO_REGION_NAME" // legacy
+	EnvEndpoints  = "ONEBUCKET_ENDPOINTS"   // legacy
+	EnvWorm       = "ONEBUCKET_WORM"        // legacy
+	EnvRegion     = "ONEBUCKET_REGION"      // legacy
+	EnvRegionName = "ONEBUCKET_REGION_NAME" // legacy
 
 )
 

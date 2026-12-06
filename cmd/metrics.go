@@ -33,7 +33,7 @@ var (
 	httpRequestsDuration = prometheus.NewHistogramVec(
 		prometheus.HistogramOpts{
 			Name:    "s3_ttfb_seconds",
-			Help:    "Time taken by requests served by current MinIO server instance",
+			Help:    "Time taken by requests served by current OneBucket server instance",
 			Buckets: []float64{.05, .1, .25, .5, 1, 2.5, 5, 10},
 		},
 		[]string{"api"},
@@ -41,7 +41,7 @@ var (
 	bucketHTTPRequestsDuration = prometheus.NewHistogramVec(
 		prometheus.HistogramOpts{
 			Name:    "s3_ttfb_seconds",
-			Help:    "Time taken by requests served by current MinIO server instance per bucket",
+			Help:    "Time taken by requests served by current OneBucket server instance per bucket",
 			Buckets: []float64{.05, .1, .25, .5, 1, 2.5, 5, 10},
 		},
 		[]string{"api", "bucket"},
@@ -50,7 +50,7 @@ var (
 		prometheus.GaugeOpts{
 			Namespace: "minio",
 			Name:      "version_info",
-			Help:      "Version of current MinIO server instance",
+			Help:      "Version of current OneBucket server instance",
 		},
 		[]string{
 			// current version
@@ -83,7 +83,7 @@ func init() {
 // to define metric and  help string
 func newMinioCollector() *minioCollector {
 	return &minioCollector{
-		desc: prometheus.NewDesc("minio_stats", "Statistics exposed by MinIO server", nil, nil),
+		desc: prometheus.NewDesc("minio_stats", "Statistics exposed by OneBucket server", nil, nil),
 	}
 }
 
@@ -115,7 +115,7 @@ func nodeHealthMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(minioNamespace, "nodes", "online"),
-			"Total number of MinIO nodes online",
+			"Total number of OneBucket nodes online",
 			nil, nil),
 		prometheus.GaugeValue,
 		float64(nodesUp),
@@ -123,7 +123,7 @@ func nodeHealthMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(minioNamespace, "nodes", "offline"),
-			"Total number of MinIO nodes offline",
+			"Total number of OneBucket nodes offline",
 			nil, nil),
 		prometheus.GaugeValue,
 		float64(nodesDown),
@@ -192,7 +192,7 @@ func httpMetricsPrometheus(ch chan<- prometheus.Metric) {
 		ch <- prometheus.MustNewConstMetric(
 			prometheus.NewDesc(
 				prometheus.BuildFQName(s3Namespace, "requests", "current"),
-				"Total number of running s3 requests in current MinIO server instance",
+				"Total number of running s3 requests in current OneBucket server instance",
 				[]string{"api"}, nil),
 			prometheus.CounterValue,
 			float64(value),
@@ -204,7 +204,7 @@ func httpMetricsPrometheus(ch chan<- prometheus.Metric) {
 		ch <- prometheus.MustNewConstMetric(
 			prometheus.NewDesc(
 				prometheus.BuildFQName(s3Namespace, "requests", "total"),
-				"Total number of s3 requests in current MinIO server instance",
+				"Total number of s3 requests in current OneBucket server instance",
 				[]string{"api"}, nil),
 			prometheus.CounterValue,
 			float64(value),
@@ -216,7 +216,7 @@ func httpMetricsPrometheus(ch chan<- prometheus.Metric) {
 		ch <- prometheus.MustNewConstMetric(
 			prometheus.NewDesc(
 				prometheus.BuildFQName(s3Namespace, "errors", "total"),
-				"Total number of s3 errors in current MinIO server instance",
+				"Total number of s3 errors in current OneBucket server instance",
 				[]string{"api"}, nil),
 			prometheus.CounterValue,
 			float64(value),
@@ -228,7 +228,7 @@ func httpMetricsPrometheus(ch chan<- prometheus.Metric) {
 		ch <- prometheus.MustNewConstMetric(
 			prometheus.NewDesc(
 				prometheus.BuildFQName(s3Namespace, "canceled", "total"),
-				"Total number of client canceled s3 request in current MinIO server instance",
+				"Total number of client canceled s3 request in current OneBucket server instance",
 				[]string{"api"}, nil),
 			prometheus.CounterValue,
 			float64(value),
@@ -246,7 +246,7 @@ func networkMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(interNodeNamespace, "tx", "bytes_total"),
-			"Total number of bytes sent to the other peer nodes by current MinIO server instance",
+			"Total number of bytes sent to the other peer nodes by current OneBucket server instance",
 			nil, nil),
 		prometheus.CounterValue,
 		float64(connStats.internodeOutputBytes),
@@ -255,7 +255,7 @@ func networkMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(interNodeNamespace, "rx", "bytes_total"),
-			"Total number of internode bytes received by current MinIO server instance",
+			"Total number of internode bytes received by current OneBucket server instance",
 			nil, nil),
 		prometheus.CounterValue,
 		float64(connStats.internodeInputBytes),
@@ -265,7 +265,7 @@ func networkMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(s3Namespace, "tx", "bytes_total"),
-			"Total number of s3 bytes sent by current MinIO server instance",
+			"Total number of s3 bytes sent by current OneBucket server instance",
 			nil, nil),
 		prometheus.CounterValue,
 		float64(connStats.s3OutputBytes),
@@ -274,7 +274,7 @@ func networkMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(s3Namespace, "rx", "bytes_total"),
-			"Total number of s3 bytes received by current MinIO server instance",
+			"Total number of s3 bytes received by current OneBucket server instance",
 			nil, nil),
 		prometheus.CounterValue,
 		float64(connStats.s3InputBytes),
@@ -386,7 +386,7 @@ func storageMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(minioNamespace, "capacity_raw", "total"),
-			"Total capacity online in current MinIO server instance",
+			"Total capacity online in current OneBucket server instance",
 			nil, nil),
 		prometheus.GaugeValue,
 		float64(GetTotalCapacity(server.Disks)),
@@ -396,7 +396,7 @@ func storageMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(minioNamespace, "capacity_raw_free", "total"),
-			"Total free capacity online in current MinIO server instance",
+			"Total free capacity online in current OneBucket server instance",
 			nil, nil),
 		prometheus.GaugeValue,
 		float64(GetTotalCapacityFree(server.Disks)),
@@ -408,7 +408,7 @@ func storageMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(minioNamespace, "capacity_usable", "total"),
-			"Total usable capacity online in current MinIO server instance",
+			"Total usable capacity online in current OneBucket server instance",
 			nil, nil),
 		prometheus.GaugeValue,
 		float64(GetTotalUsableCapacity(server.Disks, sinfo)),
@@ -418,7 +418,7 @@ func storageMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(minioNamespace, "capacity_usable_free", "total"),
-			"Total free usable capacity online in current MinIO server instance",
+			"Total free usable capacity online in current OneBucket server instance",
 			nil, nil),
 		prometheus.GaugeValue,
 		float64(GetTotalUsableCapacityFree(server.Disks, sinfo)),
@@ -428,7 +428,7 @@ func storageMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(minioNamespace, "disks", "offline"),
-			"Total number of offline drives in current MinIO server instance",
+			"Total number of offline drives in current OneBucket server instance",
 			nil, nil),
 		prometheus.GaugeValue,
 		float64(offlineDisks.Sum()),
@@ -438,7 +438,7 @@ func storageMetricsPrometheus(ch chan<- prometheus.Metric) {
 	ch <- prometheus.MustNewConstMetric(
 		prometheus.NewDesc(
 			prometheus.BuildFQName(minioNamespace, "drives", "total"),
-			"Total number of drives for current MinIO server instance",
+			"Total number of drives for current OneBucket server instance",
 			nil, nil),
 		prometheus.GaugeValue,
 		float64(totalDisks.Sum()),

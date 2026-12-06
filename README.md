@@ -1,170 +1,134 @@
-> [!NOTE]
-> **THIS REPOSITORY IS NO LONGER MAINTAINED.**
->
-> **Alternatives:**
-> - **[AIStor Free](https://min.io/download)** — Full-featured, standalone edition for community use (free license)
-> - **[AIStor Enterprise](https://min.io/pricing)** — Distributed edition with commercial support
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/logo/onebucket-logo-dark.svg">
+    <img src="assets/logo/onebucket-logo.svg" alt="OneBucket" width="360">
+  </picture>
+</p>
 
----
+# OneBucket
 
-# MinIO Quickstart Guide
+OneBucket is an S3-compatible object storage server, published as a free offering by [OneBusiness](https://onebusiness.ai) under the GNU AGPL v3.0 license.
 
-[![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io) [![Docker Pulls](https://img.shields.io/docker/pulls/minio/minio.svg?maxAge=604800)](https://hub.docker.com/r/minio/minio/) [![license](https://img.shields.io/badge/license-AGPL%20V3-blue)](https://github.com/minio/minio/blob/master/LICENSE)
+> [!IMPORTANT]
+> OneBucket is a community fork of the open-source MinIO server. It is not affiliated with, endorsed by, or sponsored by MinIO, Inc.
+> "MinIO" is a trademark of MinIO, Inc. and is used here only to describe where this code comes from and what it is compatible with.
 
-[![MinIO](https://raw.githubusercontent.com/minio/minio/master/.github/logo.svg?sanitize=true)](https://min.io)
+## Status
 
-MinIO is a high-performance, S3-compatible object storage solution released under the GNU AGPL v3.0 license.
-Designed for speed and scalability, it powers AI/ML, analytics, and data-intensive workloads with industry-leading performance.
+- **Not yet recommended for production.** OneBucket starts from the last open-source MinIO code, which upstream stopped maintaining. Several security vulnerabilities were published against that code during 2026 and never fixed upstream; they have not yet been audited or fixed here. Reviewing and fixing them is the project's first priority.
+- There are no releases yet. Until the first one, build OneBucket from source as described below. Container images will be published on Docker Hub as `onebusinessai/onebucket` (server) and `onebusinessai/mc` (client); there are no pre-built binaries or packages.
+- The fork is at an early stage. The documentation under `docs/` and the Helm chart under `helm/` are inherited from upstream and have been renamed and adjusted for OneBucket, but not yet re-tested end to end; the shell test scripts under `docs/` and `buildscripts/` and the CI configuration still use the upstream names.
+- OneBucket is provided without warranty and without any support commitment. See [LICENSE](LICENSE).
 
-- S3 API Compatible – Seamless integration with existing S3 tools
-- Built for AI & Analytics – Optimized for large-scale data pipelines
-- High Performance – Ideal for demanding storage workloads.
+## Build from source
 
-This README provides instructions for building MinIO from source and deploying onto baremetal hardware.
-Use the [MinIO Documentation](https://github.com/minio/docs) project to build and host a local copy of the documentation.
-
-## MinIO is Open Source Software
-
-We designed MinIO as Open Source software for the Open Source software community. We encourage the community to remix, redesign, and reshare MinIO under the terms of the AGPLv3 license.
-
-All usage of MinIO in your application stack requires validation against AGPLv3 obligations, which include but are not limited to the release of modified code to the community from which you have benefited. Any commercial/proprietary usage of the AGPLv3 software, including repackaging or reselling services/features, is done at your own risk.
-
-The AGPLv3 provides no obligation by any party to support, maintain, or warranty the original or any modified work.
-All support is provided on a best-effort basis through Github and our [Slack](https://slack.min.io) channel, and any member of the community is welcome to contribute and assist others in their usage of the software.
-
-MinIO [AIStor](https://www.min.io/product/aistor) includes enterprise-grade support and licensing for workloads which require commercial or proprietary usage and production-level SLA/SLO-backed support. For more information, [reach out for a quote](https://min.io/pricing).
-
-## Source-Only Distribution
-
-**Important:** The MinIO community edition is now distributed as source code only. We will no longer provide pre-compiled binary releases for the community version.
-
-### Installing Latest MinIO Community Edition
-
-To use MinIO community edition, you have two options:
-
-1. **Install from source** using `go install github.com/minio/minio@latest` (recommended)
-2. **Build a Docker image** from the provided Dockerfile
-
-See the sections below for detailed instructions on each method.
-
-### Legacy Binary Releases
-
-Historical pre-compiled binary releases remain available for reference but are no longer maintained:
-
-- GitHub Releases: https://github.com/minio/minio/releases
-- Direct downloads: https://dl.min.io/server/minio/release/
-
-**These legacy binaries will not receive updates.** We strongly recommend using source builds for access to the latest features, bug fixes, and security updates.
-
-## Install from Source
-
-Use the following commands to compile and run a standalone MinIO server from source.
-If you do not have a working Golang environment, please follow [How to install Golang](https://golang.org/doc/install). Minimum version required is [go1.24](https://golang.org/dl/#stable)
+You need [Go](https://go.dev/doc/install) 1.24 or newer and `git`.
 
 ```sh
-go install github.com/minio/minio@latest
+git clone https://github.com/onebusiness-ai/onebucket.git
+cd onebucket
+go build -o onebucket .
 ```
 
-You can alternatively run `go build` and use the `GOOS` and `GOARCH` environment variables to control the OS and architecture target.
-For example:
+This produces a single binary named `onebucket`. Use the `GOOS` and `GOARCH` environment variables to build for another platform, for example `env GOOS=linux GOARCH=arm64 go build -o onebucket .`.
 
-```
-env GOOS=linux GOARCH=arm64 go build
-```
-
-Start MinIO by running `minio server PATH` where `PATH` is any empty folder on your local filesystem.
-
-The MinIO deployment starts using default root credentials `minioadmin:minioadmin`.
-You can test the deployment using the MinIO Console, an embedded web-based object browser built into MinIO Server.
-Point a web browser running on the host machine to <http://127.0.0.1:9000> and log in with the root credentials.
-You can use the Browser to create buckets, upload objects, and browse the contents of the MinIO server.
-
-You can also connect using any S3-compatible tool, such as the MinIO Client `mc` commandline tool:
+Alternatively, with `make` and `bash` installed:
 
 ```sh
-mc alias set local http://localhost:9000 minioadmin minioadmin
-mc admin info local
+make build     # builds ./onebucket with version information stamped in
+make install   # same, then copies it to $(go env GOPATH)/bin/onebucket
 ```
 
-See [Test using MinIO Client `mc`](#test-using-minio-client-mc) for more information on using the `mc` commandline tool.
-For application developers, see <https://docs.min.io/enterprise/aistor-object-store/developers/sdk/> to view MinIO SDKs for supported languages.
+`make build` additionally builds the small debugging tools under `docs/debugging/` into the repository root.
 
-> [!NOTE]
-> Production environments using compiled-from-source MinIO binaries do so at their own risk.
-> The AGPLv3 license provides no warranties nor liabilities for any such usage.
+## Quick start
 
-## Build Docker Image
-
-You can use the `docker build .` command to build a Docker image on your local host machine.
-You must first [build MinIO](#install-from-source) and ensure the `minio` binary exists in the project root.
-
-The following command builds the Docker image using the default `Dockerfile` in the root project directory with the repository and image tag `myminio:minio`
+Choose root credentials, then start a single-node server on a data directory:
 
 ```sh
-docker build -t myminio:minio .
+export ONEBUCKET_ROOT_USER=admin
+export ONEBUCKET_ROOT_PASSWORD=change-me-to-a-long-secret
+./onebucket server /data --console-address ":9001"
 ```
 
-Use `docker image ls` to confirm the image exists in your local repository.
-You can run the server using standard Docker invocation:
+- The S3 API listens on port `9000`: <http://127.0.0.1:9000>.
+- The embedded web console listens on port `9001`: <http://127.0.0.1:9001>. Log in with the root credentials. Without `--console-address` the console picks a random port.
+- `/data` can be any empty directory the server can write to.
+
+If you do not set them, the server falls back to the well-known upstream default credentials `minioadmin:minioadmin`; always set your own for anything beyond a local test. The upstream variable names `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD` are still accepted (see [Compatibility](#compatibility)).
+
+Any S3-compatible client or SDK can then talk to the server at `http://127.0.0.1:9000` using those credentials.
+
+## Container image
+
+The [Dockerfile](Dockerfile) is a multi-stage build that compiles `onebucket` from this source tree and runs it. It does not download any pre-built server binary.
 
 ```sh
-docker run -p 9000:9000 -p 9001:9001 myminio:minio server /tmp/minio --console-address :9001
+docker build -t onebucket:dev .
+
+docker run -p 9000:9000 -p 9001:9001 \
+  -v onebucket-data:/data \
+  -e ONEBUCKET_ROOT_USER=admin \
+  -e ONEBUCKET_ROOT_PASSWORD=change-me-to-a-long-secret \
+  onebucket:dev server /data --console-address ":9001"
 ```
 
-Complete documentation for building Docker containers, managing custom images, or loading images into orchestration platforms is out of scope for this documentation.
-You can modify the `Dockerfile` and `dockerscripts/docker-entrypoint.sh` as-needed to reflect your specific image requirements.
+`make docker` runs the same build and also stamps version information into the binary. The image also contains the `mc` client, built from the copy under `modules/mc`; `docker build --target mc -t onebucket-mc:dev .` (or `make docker-mc`) builds a client-only image, which the Helm chart's provisioning job uses. For compatibility with compose files and charts written for the upstream image, the image entrypoint also accepts `minio server ...` and runs `onebucket`.
 
-See the [MinIO Container](https://docs.min.io/community/minio-object-store/operations/deployments/baremetal-deploy-minio-as-a-container.html#deploy-minio-container) documentation for more guidance on running MinIO within a Container image.
+## Repository layout
 
-## Install using Helm Charts
+This repository is a monorepo: it contains everything needed to build the server without fetching code from MinIO-owned repositories.
 
-There are two paths for installing MinIO onto Kubernetes infrastructure:
+| Path | Contents |
+| --- | --- |
+| `main.go`, `cmd/`, `internal/` | The server itself. |
+| `modules/` | Vendored copies of the Go libraries the server depends on that were originally published by MinIO, Inc. (for example `minio-go`, `madmin-go`, `pkg`, `console`). They are wired into the build with `replace` directives in `go.mod`. |
+| `buildscripts/`, `Makefile` | Build and test tooling. |
+| `Dockerfile`, `dockerscripts/` | Container image build and entrypoint. |
+| `docs/` | Documentation, configuration examples, debugging tools and test scripts. Start with [docs/config/README.md](docs/config/README.md) for server configuration. |
+| `helm/onebucket/` | A Helm chart for Kubernetes. See [helm/onebucket/README.md](helm/onebucket/README.md). |
 
-- Use the [MinIO Operator](https://github.com/minio/operator)
-- Use the community-maintained [Helm charts](https://github.com/minio/minio/tree/master/helm/minio)
+Third-party Go dependencies are still fetched by the Go toolchain in the usual way.
 
-See the [MinIO Documentation](https://docs.min.io/community/minio-object-store/operations/deployments/kubernetes.html) for guidance on deploying using the Operator.
-The Community Helm chart has instructions in the folder-level README.
+## Compatibility
 
-## Test MinIO Connectivity
+OneBucket renames the product, the binary and the environment variables, and keeps the other identifiers that existing deployments, clients and tooling depend on.
 
-### Test using MinIO Console
+### Environment variables
 
-MinIO Server comes with an embedded web based object browser.
-Point your web browser to <http://127.0.0.1:9000> to ensure your server has started successfully.
+Every server environment variable is named `ONEBUCKET_*`, for example `ONEBUCKET_ROOT_USER`, `ONEBUCKET_ROOT_PASSWORD` and `ONEBUCKET_VOLUMES` (internal and debugging variables are named `_ONEBUCKET_*`).
 
-> [!NOTE]
-> MinIO runs console on random port by default, if you wish to choose a specific port use `--console-address` to pick a specific interface and port.
+The upstream `MINIO_*` and `_MINIO_*` names keep working as legacy aliases, so an existing deployment does not have to change its configuration:
 
-### Test using MinIO Client `mc`
+- At startup the server copies each `MINIO_X` variable to `ONEBUCKET_X`, unless `ONEBUCKET_X` is already set. When both are set, `ONEBUCKET_X` wins.
+- Keys in the config environment file (`ONEBUCKET_CONFIG_ENV_FILE`) are treated the same way.
 
-`mc` provides a modern alternative to UNIX commands like ls, cat, cp, mirror, diff etc. It supports filesystems and Amazon S3 compatible cloud storage services.
+Variables that belong to other software keep their names, for example the `MC_*` variables of the `mc` client.
 
-The following commands set a local alias, validate the server information, create a bucket, copy data to that bucket, and list the contents of the bucket.
+### Unchanged from upstream
 
-```sh
-mc alias set local http://localhost:9000 minioadmin minioadmin
-mc admin info
-mc mb data
-mc cp ~/Downloads/mydata data/
-mc ls data/
-```
+- **On-disk layout**: the `.minio.sys` metadata directory on each drive, and the on-disk formats.
+- **Default configuration directory**: `~/.minio` (including `~/.minio/certs` for TLS certificates).
+- **HTTP headers**: `x-minio-*`.
+- **HTTP routes**: `/minio/*` (health, metrics and admin endpoints).
+- **Metric names**: `minio_*`.
+- **API and configuration identifiers**: for example the `minio` tier and replication target type and `arn:minio:...` ARNs.
+- **Default credentials**: `minioadmin:minioadmin` when none are configured.
+- **Go module path**: `github.com/minio/minio`, for now.
 
-Follow the MinIO Client [Quickstart Guide](https://docs.min.io/community/minio-object-store/reference/minio-mc.html#quickstart) for further instructions.
+### Client tools
 
-## Explore Further
+OneBucket does not ship its own command-line client. The upstream MinIO Client (`mc`) and the MinIO SDKs (for example `minio-go`) are separate products of MinIO, Inc.; they, and any other S3-compatible client, work against OneBucket. The documentation under `docs/` uses `mc` in its examples. The source of the `mc` version the server was built against is vendored under `modules/mc`.
 
-- [The MinIO documentation website](https://docs.min.io/community/minio-object-store/index.html)
-- [MinIO Erasure Code Overview](https://docs.min.io/community/minio-object-store/operations/concepts/erasure-coding.html)
-- [Use `mc` with MinIO Server](https://docs.min.io/community/minio-object-store/reference/minio-mc.html)
-- [Use `minio-go` SDK with MinIO Server](https://docs.min.io/enterprise/aistor-object-store/developers/sdk/go/)
+## Contributing
 
-## Contribute to MinIO Project
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [PULL_REQUESTS_ETIQUETTE.md](PULL_REQUESTS_ETIQUETTE.md). Participation is covered by the [code of conduct](code_of_conduct.md).
 
-Please follow MinIO [Contributor's Guide](https://github.com/minio/minio/blob/master/CONTRIBUTING.md) for guidance on making new contributions to the repository.
+To report a security issue, see [SECURITY.md](SECURITY.md).
 
-## License
+## License and attribution
 
-- MinIO source is licensed under the [GNU AGPLv3](https://github.com/minio/minio/blob/master/LICENSE).
-- MinIO [documentation](https://github.com/minio/minio/tree/master/docs) is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
-- [License Compliance](https://github.com/minio/minio/blob/master/COMPLIANCE.md)
+- OneBucket is licensed under the [GNU AGPLv3](LICENSE), the same license as the upstream MinIO server it is derived from. If you modify OneBucket and let others use it over a network, the AGPLv3 requires you to offer them the corresponding source. See [COMPLIANCE.md](COMPLIANCE.md).
+- Original work is copyright MinIO, Inc. and its contributors; existing copyright notices are retained. See [NOTICE](NOTICE) and [CREDITS](CREDITS).
+- The documentation under `docs/` is licensed under [CC BY 4.0](docs/LICENSE).
+- "MinIO" and the MinIO logo are trademarks of MinIO, Inc. The AGPLv3 does not grant trademark rights, and OneBucket does not claim any.

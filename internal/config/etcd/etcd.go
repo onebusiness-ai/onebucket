@@ -46,11 +46,11 @@ const (
 	ClientCert    = "client_cert"
 	ClientCertKey = "client_cert_key"
 
-	EnvEtcdEndpoints     = "MINIO_ETCD_ENDPOINTS"
-	EnvEtcdPathPrefix    = "MINIO_ETCD_PATH_PREFIX"
-	EnvEtcdCoreDNSPath   = "MINIO_ETCD_COREDNS_PATH"
-	EnvEtcdClientCert    = "MINIO_ETCD_CLIENT_CERT"
-	EnvEtcdClientCertKey = "MINIO_ETCD_CLIENT_CERT_KEY"
+	EnvEtcdEndpoints     = "ONEBUCKET_ETCD_ENDPOINTS"
+	EnvEtcdPathPrefix    = "ONEBUCKET_ETCD_PATH_PREFIX"
+	EnvEtcdCoreDNSPath   = "ONEBUCKET_ETCD_COREDNS_PATH"
+	EnvEtcdClientCert    = "ONEBUCKET_ETCD_CLIENT_CERT"
+	EnvEtcdClientCertKey = "ONEBUCKET_ETCD_CLIENT_CERT_KEY"
 )
 
 // DefaultKVS - default KV settings for etcd.

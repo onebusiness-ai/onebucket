@@ -25,15 +25,15 @@ import (
 
 // Legacy envs.
 const (
-	EnvCompress                 = "MINIO_COMPRESS"
-	EnvCompressMimeTypesLegacy1 = "MINIO_COMPRESS_MIMETYPES"
+	EnvCompress                 = "ONEBUCKET_COMPRESS"
+	EnvCompressMimeTypesLegacy1 = "ONEBUCKET_COMPRESS_MIMETYPES"
 
 	// These envs were wrong but we supported them for a long time
 	// so keep them here to support existing deployments.
-	EnvCompressEnableLegacy          = "MINIO_COMPRESS_ENABLE"
-	EnvCompressAllowEncryptionLegacy = "MINIO_COMPRESS_ALLOW_ENCRYPTION"
-	EnvCompressExtensionsLegacy      = "MINIO_COMPRESS_EXTENSIONS"
-	EnvCompressMimeTypesLegacy2      = "MINIO_COMPRESS_MIME_TYPES"
+	EnvCompressEnableLegacy          = "ONEBUCKET_COMPRESS_ENABLE"
+	EnvCompressAllowEncryptionLegacy = "ONEBUCKET_COMPRESS_ALLOW_ENCRYPTION"
+	EnvCompressExtensionsLegacy      = "ONEBUCKET_COMPRESS_EXTENSIONS"
+	EnvCompressMimeTypesLegacy2      = "ONEBUCKET_COMPRESS_MIME_TYPES"
 )
 
 // SetCompressionConfig - One time migration code needed, for migrating from older config to new for Compression.

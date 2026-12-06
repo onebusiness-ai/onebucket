@@ -1,0 +1,793 @@
+{
+  "list_policies": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "add_bucket": {
+    "header": "A bucket is similar to a folder or directory in a filesystem, where each bucket can hold an arbitrary number of objects.",
+    "items": [
+      {
+        "title": "Bucket Versioning",
+        "body": "OneBucket supports keeping multiple “versions” of an object in a single bucket. OneBucket versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
+      }
+    ]
+  },
+  "accessKeys": {
+    "header": null,
+    "items": [
+      {
+        "title": "Access Keys",
+        "body": "Access Keys support providing applications authentication credentials which inherit permissions from the “parent” user."
+      },
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "add_service_account": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      },
+      {
+        "title": "Policy Variables",
+        "body": "OneBucket supports using policy variables for automatically substituting context from the authenticated user and/or the operation into the user’s assigned policy or policies."
+      },
+      {
+        "title": "Supported S3 Policy Condition Keys",
+        "body": "OneBucket policy documents support IAM conditional statements."
+      },
+      {
+        "title": "Supported S3 Policy Actions",
+        "body": "OneBucket policy documents support a subset of IAM S3 Action keys."
+      }
+    ]
+  },
+  "list-buckets": {
+    "header": null,
+    "items": [
+      {
+        "title": "Bucket Versioning",
+        "body": "OneBucket versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
+      }
+    ]
+  },
+  "settings_Region": {
+    "header": null,
+    "items": [
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      }
+    ]
+  },
+  "settings_Compression": {
+    "header": null,
+    "items": [
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      }
+    ]
+  },
+  "settings_API": {
+    "header": null,
+    "items": [
+      {
+        "title": "How is failed replication handled?",
+        "body": "OneBucket queues failed replication operations and retries those operations until replication succeeds."
+      },
+      {
+        "title": "What are Replication Workers?",
+        "body": "OneBucket uses a replication queuing system with multiple concurrent replication workers operating on that queue."
+      },
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      }
+    ]
+  },
+  "settings_Heal": {
+    "header": null,
+    "items": [
+      {
+        "title": "How is Erasure Coding used to Protect Data?",
+        "body": "OneBucket erasure coding is a data redundancy and availability feature that allows OneBucket deployments to automatically reconstruct objects on-the-fly despite the loss of multiple drives or nodes in the cluster."
+      },
+      {
+        "title": "Recover After Hardware failure",
+        "body": "Depending on the deployment topology and selected erasure code parity, OneBucket can tolerate loss of up to half the drives or nodes in the deployment while maintaining read access to objects."
+      },
+      {
+        "title": "Site Failure Recovery",
+        "body": "OneBucket can make the loss of an entire site, while significant, a relatively minor incident. Site recovery depends on the replication option you use for the site."
+      },
+      {
+        "title": "Node Failure Recovery",
+        "body": "If a OneBucket node suffers complete hardware failure, the node begins healing operations once it rejoins the deployment."
+      },
+      {
+        "title": "What is Healing?",
+        "body": "Healing is OneBucket’s ability to restore data after some event causes data loss. Data loss can come from bit rot, drive loss, or node loss."
+      },
+      {
+        "title": "Healing with mc",
+        "body": "The mc admin heal command scans for objects that are damaged or corrupted and heals those objects."
+      },
+      {
+        "title": "What is Bit Rot?",
+        "body": "Bit rot is data corruption that occurs without the user’s knowledge. OneBucket combats bit rot with hashing and erasure coding."
+      },
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      }
+    ]
+  },
+  "settings_Scanner": {
+    "header": null,
+    "items": [
+      {
+        "title": "What is the Scanner?",
+        "body": "One of several low-priority processes OneBucket runs to check lifecycle management rules, bucket or site replication status, as well as object bit rot and healing"
+      },
+      {
+        "title": "Lifecycle Management Object Scanner Considerations",
+        "body": "OneBucket uses a scanner process to check objects against all configured lifecycle management rules. High IO workloads or limited system resources may delay application of lifecycle management rules"
+      },
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      }
+    ]
+  },
+  "settings_Etcd": {
+    "header": null,
+    "items": [
+      {
+        "title": "What is etcd?",
+        "body": "etcd is a strongly consistent, distributed key-value store that provides a reliable way to store data that needs to be accessed by a distributed system or cluster of machines."
+      },
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      }
+    ]
+  },
+  "settings_Logger Webhook": {
+    "header": null,
+    "items": [
+      {
+        "title": "What is the logger_webhook Environment Variable?",
+        "body": "The top-level configuration key for defining an HTTP webhook target for publishing OneBucket logs."
+      },
+      {
+        "title": "Publish Server Logs to HTTP Webhook",
+        "body": "You can configure a new HTTP webhook endpoint to which OneBucket publishes server logs using either environment variables or by setting runtime configuration settings."
+      },
+      {
+        "title": "Monitoring Logs",
+        "body": "OneBucket supports publishing server logs and audit logs to an HTTP webhook."
+      },
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      }
+    ]
+  },
+  "settings_Audit Webhook": {
+    "header": null,
+    "items": [
+      {
+        "title": "Publish Audit Logs to an HTTP webhook",
+        "body": "You can configure a new HTTP webhook endpoint to which OneBucket publishes audit logs using either environment variables or by setting runtime configuration settings"
+      },
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      },
+      {
+        "title": "Publish Audit Logs to an External Service",
+        "body": "Audit logs are granular descriptions of each operation on the OneBucket deployment supporting security standards and regulations which require detailed tracking of operations."
+      }
+    ]
+  },
+  "settings_Audit Kafka": {
+    "header": null,
+    "items": [
+      {
+        "title": "Publish Events to Kafka",
+        "body": "OneBucket supports publishing bucket notification events to a Kafka service endpoint."
+      },
+      {
+        "title": "Bucket Notifications",
+        "body": "OneBucket bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+      },
+      {
+        "title": "What are Settings and Configurations?",
+        "body": "These configuration settings define runtime behavior of the OneBucket server process, comparable to the mc admin config command"
+      }
+    ]
+  },
+  "site-replication": {
+    "header": "Site replication configures multiple independent OneBucket deployments as a cluster of replicas called peer sites.",
+    "items": []
+  },
+  "add-tier-configuration": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lifecycle Management",
+        "body": "Use OneBucket Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
+      }
+    ]
+  },
+  "list-tiers-configuration": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lifecycle Management",
+        "body": "Use OneBucket Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
+      }
+    ]
+  },
+  "tier-type-selector": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lifecycle Management",
+        "body": "Use OneBucket Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
+      }
+    ]
+  },
+  "metrics": {
+    "header": null,
+    "items": [
+      {
+        "title": "Console Metrics Dashboard",
+        "body": "The OneBucket Console provides a point-in-time metrics dashboard by default, and also supports displaying time-series and historical data by querying a Prometheus service configured to scrape data from the OneBucket deployment."
+      },
+      {
+        "title": "Metrics and Alerts",
+        "body": "For historical metrics and analytics, OneBucket publishes cluster and node metrics using the Prometheus Data Model."
+      }
+    ]
+  },
+  "add_group": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      },
+      {
+        "title": "User Management",
+        "body": "Each user can have one or more assigned policies that explicitly list the actions and resources to which that user has access. Users can also inherit policies from the groups in which they have membership."
+      },
+      {
+        "title": "Group Management",
+        "body": "A group is a collection of users. Each group can have one or more assigned policies that explicitly list the actions and resources to which group members are allowed or denied access."
+      }
+    ]
+  },
+  "groups": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      },
+      {
+        "title": "Group Management",
+        "body": "A group is a collection of users. Each group can have one or more assigned policies that explicitly list the actions and resources to which group members are allowed or denied access."
+      },
+      {
+        "title": "User Management",
+        "body": "Each user can have one or more assigned policies that explicitly list the actions and resources to which that user has access. Users can also inherit policies from the groups in which they have membership."
+      }
+    ]
+  },
+  "heal": {
+    "header": "Healing is OneBucket’s ability to restore data after some event causes data loss. Data loss can come from bit rot, drive loss, or node loss.",
+    "items": [
+      {
+        "title": "Erasure Coding",
+        "body": "OneBucket Erasure Coding is a data redundancy and availability feature that allows OneBucket deployments to automatically reconstruct objects on-the-fly despite the loss of multiple drives or nodes in the cluster."
+      },
+      {
+        "title": "Site Healing",
+        "body": "Any OneBucket deployment in the site replication configuration can resynchronize damaged replica-eligible data from the peer with the most updated (“latest”) version of that data."
+      },
+      {
+        "title": "Healing",
+        "body": "OneBucket automatically heals corrupt or missing data on the fly."
+      }
+    ]
+  },
+  "health_info": {
+    "header": null,
+    "items": [
+      {
+        "title": "Health",
+        "body": "The health section runs a health diagnostic of the deployment. The report is generated locally and can be downloaded; it is not uploaded anywhere."
+      },
+      {
+        "title": "Healing",
+        "body": "OneBucket automatically heals corrupt or missing data on the fly."
+      }
+    ]
+  },
+  "add_idp_config": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      },
+      {
+        "title": "User Management",
+        "body": "Each user can have one or more assigned policies that explicitly list the actions and resources to which that user has access. Users can also inherit policies from the groups in which they have membership."
+      },
+      {
+        "title": "Built-in OneBucket IDP",
+        "body": "OneBucket includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
+      },
+      {
+        "title": "Active Directory / LDAP Access Management",
+        "body": "For identities managed by the external AD/LDAP provider, OneBucket uses the user’s Distinguished Name and attempts to map it against an existing policy."
+      }
+    ]
+  },
+  "idp_config": {
+    "header": null,
+    "items": [
+      {
+        "title": "Built-in OneBucket IDP",
+        "body": "OneBucket includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
+      },
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      },
+      {
+        "title": "User Management",
+        "body": "Each user can have one or more assigned policies that explicitly list the actions and resources to which that user has access. Users can also inherit policies from the groups in which they have membership."
+      },
+      {
+        "title": "Active Directory / LDAP Access Management",
+        "body": "For identities managed by the external AD/LDAP provider, OneBucket uses the user’s Distinguished Name and attempts to map it against an existing policy."
+      },
+      {
+        "title": "Keycloak configuration",
+        "body": "You can configure OneBucket to use Keycloak as an external IDentity Provider (IDP) for authentication of users via the OpenID Connect (OIDC) protocol."
+      },
+      {
+        "title": "LDAP Configuration",
+        "body": "OneBucket supports configuring a single Active Directory / LDAP Connect for external management of user identities."
+      }
+    ]
+  },
+  "idp_configs": {
+    "header": null,
+    "items": [
+      {
+        "title": "Built-in OneBucket IDP",
+        "body": "OneBucket includes a built-in IDentity Provider (IDP) that provides core identity management functionality."
+      },
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      },
+      {
+        "title": "User Management",
+        "body": "Each user can have one or more assigned policies that explicitly list the actions and resources to which that user has access. Users can also inherit policies from the groups in which they have membership."
+      },
+      {
+        "title": "Active Directory / LDAP Access Management",
+        "body": "For identities managed by the external AD/LDAP provider, OneBucket uses the user’s Distinguished Name and attempts to map it against an existing policy."
+      },
+      {
+        "title": "LDAP Configuration",
+        "body": "OneBucket supports configuring a single Active Directory / LDAP Connect for external management of user identities."
+      },
+      {
+        "title": "Policy Variables",
+        "body": "OneBucket supports using policy variables for automatically substituting context from the authenticated user and/or the operation into the user’s assigned policy or policies."
+      },
+      {
+        "title": "OIDC Configuration",
+        "body": "OneBucket supports using an OpenID Connect (OIDC) compatible IDentity Provider (IDP) such as Okta, KeyCloak, Dex, Google, or Facebook for external management of user identities."
+      }
+    ]
+  },
+  "add_key": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "import_key": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "list_keys": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "kms_status": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "error_logs": {
+    "header": "Error logs can be filtered by node and log type, as well as search for specific text in the logs.",
+    "items": []
+  },
+  "audit_logs": {
+    "header": null,
+    "items": [
+      {
+        "title": "Audit Logs",
+        "body": "You can configure an HTTP webhook endpoint to which OneBucket publishes audit logs using either environment variables or by setting runtime configuration settings."
+      }
+    ]
+  },
+  "add_notification_endpoint": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lambda",
+        "body": "OneBucket’s Object Lambda enables developers to programmatically transform objects on demand."
+      },
+      {
+        "title": "Bucket Notifications",
+        "body": "OneBucket bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+      }
+    ]
+  },
+  "notification_endpoints": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lambda",
+        "body": "OneBucket’s Object Lambda enables developers to programmatically transform objects on demand."
+      },
+      {
+        "title": "Bucket Notifications",
+        "body": "OneBucket bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+      }
+    ]
+  },
+  "notification_type_selector": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lambda",
+        "body": "OneBucket’s Object Lambda enables developers to programmatically transform objects on demand."
+      },
+      {
+        "title": "Bucket Notifications",
+        "body": "OneBucket bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+      }
+    ]
+  },
+  "add_policy": {
+    "header": null,
+    "items": [
+      {
+        "title": "Supported S3 Policy Condition Keys",
+        "body": "OneBucket policy documents support IAM conditional statements."
+      },
+      {
+        "title": "Supported S3 Policy Actions",
+        "body": "OneBucket policy documents support a subset of IAM S3 Action keys."
+      },
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "policy_details_summary": {
+    "header": null,
+    "items": [
+      {
+        "title": "Supported S3 Policy Condition Keys",
+        "body": "OneBucket policy documents support IAM conditional statements."
+      },
+      {
+        "title": "Supported S3 Policy Actions",
+        "body": "OneBucket policy documents support a subset of IAM S3 Action keys."
+      },
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "policy_details_users": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "policy_details_groups": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      },
+      {
+        "title": "Group Management",
+        "body": "A group is a collection of users. Each group can have one or more assigned policies that explicitly list the actions and resources to which group members are allowed or denied access."
+      }
+    ]
+  },
+  "policy_details_policy": {
+    "header": null,
+    "items": [
+      {
+        "title": "Supported S3 Policy Condition Keys",
+        "body": "OneBucket policy documents support IAM conditional statements."
+      },
+      {
+        "title": "Supported S3 Policy Actions",
+        "body": "OneBucket policy documents support a subset of IAM S3 Action keys."
+      },
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "performance": {
+    "header": null,
+    "items": [
+      {
+        "title": "Performance",
+        "body": "The performance section provides an interface for running a performance test of the deployment."
+      }
+    ]
+  },
+  "profile": {
+    "header": null,
+    "items": [
+      {
+        "title": "Profile",
+        "body": "The profile section provides an interface for running system profiling of the deployment. The results can provide insight into the OneBucket server process running on a given node."
+      }
+    ]
+  },
+  "inspect": {
+    "header": null,
+    "items": [
+      {
+        "title": "Inspect",
+        "body": "The inspect section provides an interface for capturing the erasure-coded metadata associated to an object or objects."
+      }
+    ]
+  },
+  "trace": {
+    "header": null,
+    "items": [
+      {
+        "title": "What is Trace?",
+        "body": "The trace section provides HTTP trace functionality for a bucket or buckets on the deployment."
+      }
+    ]
+  },
+  "add_user": {
+    "header": null,
+    "items": [
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "add_user_SA": {
+    "header": null,
+    "items": [
+      {
+        "title": "Supported S3 Policy Condition Keys",
+        "body": "OneBucket policy documents support IAM conditional statements."
+      },
+      {
+        "title": "Supported S3 Policy Actions",
+        "body": "OneBucket policy documents support a subset of IAM S3 Action keys."
+      }
+    ]
+  },
+  "list_users": {
+    "header": null,
+    "items": [
+      {
+        "title": "Users",
+        "body": "Each user can have one or more assigned policies that explicitly list the actions and resources to which that user has access. Users can also inherit policies from the groups in which they have membership."
+      },
+      {
+        "title": "Identity and Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      }
+    ]
+  },
+  "watch": {
+    "header": null,
+    "items": [
+      {
+        "title": "What is Watch?",
+        "body": "The Watch section displays S3 events as they occur on the selected bucket."
+      }
+    ]
+  },
+  "user_details_groups": {
+    "header": null,
+    "items": [
+      {
+        "title": "Group Management",
+        "body": "A group is a collection of users. Each group can have one or more assigned policies that explicitly list the actions and resources to which group members are allowed or denied access."
+      }
+    ]
+  },
+  "user_details_accounts": {
+    "header": null,
+    "items": [
+      {
+        "title": "Supported S3 Policy Actions",
+        "body": "OneBucket policy documents support a subset of IAM S3 Action keys."
+      }
+    ]
+  },
+  "groups_members": {
+    "header": null,
+    "items": [
+      {
+        "title": "Group Management",
+        "body": "A group is a collection of users. Each group can have one or more assigned policies that explicitly list the actions and resources to which group members are allowed or denied access."
+      }
+    ]
+  },
+  "groups_policies": {
+    "header": null,
+    "items": [
+      {
+        "title": "Group Management",
+        "body": "A group is a collection of users. Each group can have one or more assigned policies that explicitly list the actions and resources to which group members are allowed or denied access."
+      }
+    ]
+  },
+  "bucket_detail_summary": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Locking",
+        "body": "OneBucket Object Locking (“Object Retention”) enforces Write-Once Read-Many (WORM) immutability to protect versioned objects from deletion."
+      },
+      {
+        "title": "Encryption",
+        "body": "OneBucket Server-Side Encryption (SSE) protects objects as part of write operations, allowing clients to take advantage of server processing power to secure objects at the storage layer (encryption-at-rest)."
+      },
+      {
+        "title": "Bucket Versioning",
+        "body": "OneBucket versioning protects from unintended overwrites and deletions while providing support for “undoing” a write operation."
+      },
+      {
+        "title": "Bucket Replication",
+        "body": "OneBucket server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
+      }
+    ]
+  },
+  "bucket_detail_events": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lambda",
+        "body": "OneBucket’s Object Lambda enables developers to programmatically transform objects on demand."
+      },
+      {
+        "title": "Bucket Notifications",
+        "body": "OneBucket bucket notifications allow administrators to send notifications to supported external services on certain object or bucket events."
+      }
+    ]
+  },
+  "bucket_detail_replication": {
+    "header": null,
+    "items": [
+      {
+        "title": "Bucket Replication",
+        "body": "OneBucket server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
+      }
+    ]
+  },
+  "bucket_detail_lifecycle": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lifecycle Management",
+        "body": "Use OneBucket Object Lifecycle Management to create rules for time or date based automatic transition or expiry of objects."
+      }
+    ]
+  },
+  "bucket_detail_access": {
+    "header": null,
+    "items": [
+      {
+        "title": "Access Management",
+        "body": "OneBucket uses Policy-Based Access Control (PBAC) to define the authorized actions and resources to which an authenticated user has access."
+      },
+      {
+        "title": "User Management",
+        "body": "Each user can have one or more assigned policies that explicitly list the actions and resources to which that user has access. Users can also inherit policies from the groups in which they have membership."
+      }
+    ]
+  },
+  "event_destinations": {
+    "header": null,
+    "items": [
+      {
+        "title": "Object Lambda",
+        "body": "OneBucket’s Object Lambda enables developers to programmatically transform objects on demand."
+      }
+    ]
+  },
+  "LDAP": {
+    "header": null,
+    "items": [
+      {
+        "title": "Active Directory / LDAP Access Management",
+        "body": "For identities managed by the external AD/LDAP provider, OneBucket uses the user’s Distinguished Name and attempts to map it against an existing policy."
+      },
+      {
+        "title": "LDAP Configuration",
+        "body": "OneBucket supports configuring a single Active Directory / LDAP Connect for external management of user identities."
+      }
+    ]
+  },
+  "bucket-replication-edit": {
+    "header": null,
+    "items": [
+      {
+        "title": "Bucket Replication",
+        "body": "OneBucket server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
+      }
+    ]
+  },
+  "bucket-replication-add": {
+    "header": null,
+    "items": [
+      {
+        "title": "Bucket Replication",
+        "body": "OneBucket server-side bucket replication is an automatic bucket-level configuration that synchronizes objects between a source and destination bucket."
+      }
+    ]
+  }
+}

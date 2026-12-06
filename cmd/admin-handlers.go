@@ -110,6 +110,12 @@ func (a adminAPIHandlers) ServerUpdateV2Handler(w http.ResponseWriter, r *http.R
 	dryRun := r.Form.Get("dry-run") == "true"
 
 	mode := getMinioMode()
+	if updateURL == "" && upstreamServicesDisabled {
+		apiErr := errorCodes.ToAPIErr(ErrMethodNotAllowed)
+		apiErr.Description = "OneBucket has no default release location, an explicit update URL is required"
+		writeErrorResponseJSON(ctx, w, apiErr, r.URL)
+		return
+	}
 	if updateURL == "" {
 		updateURL = minioReleaseInfoURL
 		if runtime.GOOS == globalWindowsOSName {
@@ -330,7 +336,7 @@ func (a adminAPIHandlers) ServerUpdateHandler(w http.ResponseWriter, r *http.Req
 	}
 
 	if globalInplaceUpdateDisabled || currentReleaseTime.IsZero() {
-		// if MINIO_UPDATE=off - inplace update is disabled, mostly in containers.
+		// if ONEBUCKET_UPDATE=off - inplace update is disabled, mostly in containers.
 		writeErrorResponseJSON(ctx, w, errorCodes.ToAPIErr(ErrMethodNotAllowed), r.URL)
 		return
 	}
@@ -338,6 +344,12 @@ func (a adminAPIHandlers) ServerUpdateHandler(w http.ResponseWriter, r *http.Req
 	vars := mux.Vars(r)
 	updateURL := vars["updateURL"]
 	mode := getMinioMode()
+	if updateURL == "" && upstreamServicesDisabled {
+		apiErr := errorCodes.ToAPIErr(ErrMethodNotAllowed)
+		apiErr.Description = "OneBucket has no default release location, an explicit update URL is required"
+		writeErrorResponseJSON(ctx, w, apiErr, r.URL)
+		return
+	}
 	if updateURL == "" {
 		updateURL = minioReleaseInfoURL
 		if runtime.GOOS == globalWindowsOSName {
@@ -3443,18 +3455,18 @@ function main() {
 	done
 
 	# Read content of inspect-input.txt
-	MINIO_OPTS=$(grep "Server command line args" <./inspect-input.txt | sed "s/Server command line args: //g" | sed -r "s#%s:\/\/#\.\/#g")
+	ONEBUCKET_OPTS=$(grep "Server command line args" <./inspect-input.txt | sed "s/Server command line args: //g" | sed -r "s#%s:\/\/#\.\/#g")
 
-	# Start MinIO instance using the options
-	START_CMD="CI=on _MINIO_AUTO_DRIVE_HEALING=off minio server ${MINIO_OPTS} &"
+	# Start OneBucket instance using the options
+	START_CMD="CI=on _ONEBUCKET_AUTO_DRIVE_HEALING=off minio server ${ONEBUCKET_OPTS} &"
 	echo
-	echo "Starting MinIO instance: ${START_CMD}"
+	echo "Starting OneBucket instance: ${START_CMD}"
 	echo
 	eval "$START_CMD"
-	MINIO_SRVR_PID="$!"
-	echo "MinIO Server PID: ${MINIO_SRVR_PID}"
+	ONEBUCKET_SRVR_PID="$!"
+	echo "OneBucket Server PID: ${ONEBUCKET_SRVR_PID}"
 	echo
-	echo "Waiting for MinIO instance to get ready!"
+	echo "Waiting for OneBucket instance to get ready!"
 	sleep 10
 }
 

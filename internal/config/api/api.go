@@ -53,29 +53,29 @@ const (
 	apiSyncEvents                  = "sync_events"
 	apiObjectMaxVersions           = "object_max_versions"
 
-	EnvAPIRequestsMax             = "MINIO_API_REQUESTS_MAX"
-	EnvAPIRequestsDeadline        = "MINIO_API_REQUESTS_DEADLINE"
-	EnvAPIClusterDeadline         = "MINIO_API_CLUSTER_DEADLINE"
-	EnvAPICorsAllowOrigin         = "MINIO_API_CORS_ALLOW_ORIGIN"
-	EnvAPIRemoteTransportDeadline = "MINIO_API_REMOTE_TRANSPORT_DEADLINE"
-	EnvAPITransitionWorkers       = "MINIO_API_TRANSITION_WORKERS"
-	EnvAPIListQuorum              = "MINIO_API_LIST_QUORUM"
-	EnvAPISecureCiphers           = "MINIO_API_SECURE_CIPHERS" // default config.EnableOn
-	EnvAPIReplicationPriority     = "MINIO_API_REPLICATION_PRIORITY"
-	EnvAPIReplicationMaxWorkers   = "MINIO_API_REPLICATION_MAX_WORKERS"
-	EnvAPIReplicationMaxLWorkers  = "MINIO_API_REPLICATION_MAX_LRG_WORKERS"
+	EnvAPIRequestsMax             = "ONEBUCKET_API_REQUESTS_MAX"
+	EnvAPIRequestsDeadline        = "ONEBUCKET_API_REQUESTS_DEADLINE"
+	EnvAPIClusterDeadline         = "ONEBUCKET_API_CLUSTER_DEADLINE"
+	EnvAPICorsAllowOrigin         = "ONEBUCKET_API_CORS_ALLOW_ORIGIN"
+	EnvAPIRemoteTransportDeadline = "ONEBUCKET_API_REMOTE_TRANSPORT_DEADLINE"
+	EnvAPITransitionWorkers       = "ONEBUCKET_API_TRANSITION_WORKERS"
+	EnvAPIListQuorum              = "ONEBUCKET_API_LIST_QUORUM"
+	EnvAPISecureCiphers           = "ONEBUCKET_API_SECURE_CIPHERS" // default config.EnableOn
+	EnvAPIReplicationPriority     = "ONEBUCKET_API_REPLICATION_PRIORITY"
+	EnvAPIReplicationMaxWorkers   = "ONEBUCKET_API_REPLICATION_MAX_WORKERS"
+	EnvAPIReplicationMaxLWorkers  = "ONEBUCKET_API_REPLICATION_MAX_LRG_WORKERS"
 
-	EnvAPIStaleUploadsCleanupInterval = "MINIO_API_STALE_UPLOADS_CLEANUP_INTERVAL"
-	EnvAPIStaleUploadsExpiry          = "MINIO_API_STALE_UPLOADS_EXPIRY"
-	EnvAPIDeleteCleanupInterval       = "MINIO_API_DELETE_CLEANUP_INTERVAL"
-	EnvDeleteCleanupInterval          = "MINIO_DELETE_CLEANUP_INTERVAL"
-	EnvAPIODirect                     = "MINIO_API_ODIRECT"
-	EnvAPIDisableODirect              = "MINIO_API_DISABLE_ODIRECT"
-	EnvAPIGzipObjects                 = "MINIO_API_GZIP_OBJECTS"
-	EnvAPIRootAccess                  = "MINIO_API_ROOT_ACCESS" // default config.EnableOn
-	EnvAPISyncEvents                  = "MINIO_API_SYNC_EVENTS" // default "off"
-	EnvAPIObjectMaxVersions           = "MINIO_API_OBJECT_MAX_VERSIONS"
-	EnvAPIObjectMaxVersionsLegacy     = "_MINIO_OBJECT_MAX_VERSIONS"
+	EnvAPIStaleUploadsCleanupInterval = "ONEBUCKET_API_STALE_UPLOADS_CLEANUP_INTERVAL"
+	EnvAPIStaleUploadsExpiry          = "ONEBUCKET_API_STALE_UPLOADS_EXPIRY"
+	EnvAPIDeleteCleanupInterval       = "ONEBUCKET_API_DELETE_CLEANUP_INTERVAL"
+	EnvDeleteCleanupInterval          = "ONEBUCKET_DELETE_CLEANUP_INTERVAL"
+	EnvAPIODirect                     = "ONEBUCKET_API_ODIRECT"
+	EnvAPIDisableODirect              = "ONEBUCKET_API_DISABLE_ODIRECT"
+	EnvAPIGzipObjects                 = "ONEBUCKET_API_GZIP_OBJECTS"
+	EnvAPIRootAccess                  = "ONEBUCKET_API_ROOT_ACCESS" // default config.EnableOn
+	EnvAPISyncEvents                  = "ONEBUCKET_API_SYNC_EVENTS" // default "off"
+	EnvAPIObjectMaxVersions           = "ONEBUCKET_API_OBJECT_MAX_VERSIONS"
+	EnvAPIObjectMaxVersionsLegacy     = "_ONEBUCKET_OBJECT_MAX_VERSIONS"
 )
 
 // Deprecated key and ENVs

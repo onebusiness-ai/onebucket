@@ -26,5 +26,5 @@ jobs:
 
       - name: Run helm lint
         run: |
-          cd helm/minio
+          cd helm/onebucket
           helm lint .

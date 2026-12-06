@@ -1,0 +1,17 @@
+{
+  "name": "mds",
+  "version": "1.0.4-onebucket.1",
+  "description": "Component library of the OneBucket Console (fork of MinIO's mds 1.0.4)",
+  "license": "AGPL-3.0-or-later",
+  "main": "cjs/index.js",
+  "module": "esm/index.js",
+  "types": "mds.d.ts",
+  "peerDependencies": {
+    "react": "^18.0.0",
+    "react-dom": "^18.0.0",
+    "styled-components": "^5.3.11"
+  },
+  "dependencies": {
+    "@types/styled-components": "^5.1.34"
+  }
+}

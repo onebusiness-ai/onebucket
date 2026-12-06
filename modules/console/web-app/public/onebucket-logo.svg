@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 200" role="img" aria-label="OneBucket">
+  <title>OneBucket</title>
+  <path d="M48 82 C48 8 152 8 152 82" fill="none" stroke="#1b1b22" stroke-width="19" stroke-linecap="round"/>
+  <path d="M48 82 C48 8 152 8 152 82" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+  <g stroke="#1b1b22" stroke-width="7" stroke-linejoin="round">
+    <rect x="34" y="72" width="132" height="27" rx="13.5" fill="#e05a3a"/>
+    <rect x="43" y="103" width="114" height="27" rx="13.5" fill="#8cbb3c"/>
+    <rect x="52" y="134" width="96" height="27" rx="13.5" fill="#f0b849"/>
+    <rect x="61" y="165" width="78" height="27" rx="13.5" fill="#3f9be3"/>
+    <circle cx="100" cy="27" r="18" fill="#f0b849"/>
+  </g>
+  <circle cx="100" cy="27" r="6.5" fill="#1b1b22"/>
+  <text x="216" y="132" textLength="484" lengthAdjust="spacingAndGlyphs" font-family="Nunito, 'Avenir Next', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="92" font-weight="800" fill="#1b1b22">OneBucket</text>
+</svg>

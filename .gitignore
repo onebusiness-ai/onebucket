@@ -2,6 +2,7 @@
 cover.out
 *~
 minio
+/onebucket
 !*/
 site/
 **/*.test
@@ -53,3 +54,13 @@ s3-check-md5
 s3-verify
 xattr
 xl-meta
+
+# Vendored modules: the binary-name patterns above (mc, minio, inspect) must
+# not hide source directories of the same name.
+!/modules/mc/
+!/modules/console/api/operations/inspect/
+.DS_Store
+
+# Local research output, not part of the project.
+/reports/
+/research_notes/

@@ -1,11 +1,18 @@
-# Bucket Lifecycle Configuration Quickstart Guide [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io) [![Docker Pulls](https://img.shields.io/docker/pulls/minio/minio.svg?maxAge=604800)](https://hub.docker.com/r/minio/minio/)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
+
+# Bucket Lifecycle Configuration Quickstart Guide
 
 Enable object lifecycle configuration on buckets to setup automatic deletion of objects after a specified number of days or a specified date.
 
 ## 1. Prerequisites
 
-- Install MinIO - [MinIO Quickstart Guide](https://docs.min.io/community/minio-object-store/operations/deployments/baremetal-deploy-minio-on-redhat-linux.html).
-- Install `mc` - [mc Quickstart Guide](https://docs.min.io/community/minio-object-store/reference/minio-mc.html#quickstart)
+- Install OneBucket - [OneBucket Quickstart Guide](../../../README.md).
+- Install `mc` - [mc Quickstart Guide](../../../modules/mc/README.md)
 
 ## 2. Enable bucket lifecycle configuration
 
@@ -13,7 +20,7 @@ Enable object lifecycle configuration on buckets to setup automatic deletion of 
 - Enable bucket lifecycle configuration using `mc`:
 
 ```sh
-$ mc ilm import play/testbucket <<EOF
+$ mc ilm import myminio/testbucket <<EOF
 {
     "Rules": [
         {
@@ -42,13 +49,13 @@ EOF
 ```
 
 ```
-Lifecycle configuration imported successfully to `play/testbucket`.
+Lifecycle configuration imported successfully to `myminio/testbucket`.
 ```
 
 - List the current settings
 
 ```
-$ mc ilm ls play/testbucket
+$ mc ilm ls myminio/testbucket
      ID     |  Prefix  |  Enabled   | Expiry |  Date/Days   |  Transition  |    Date/Days     |  Storage-Class   |       Tags
 ------------|----------|------------|--------|--------------|--------------|------------------|------------------|------------------
 OldPictures |   old/   |    ✓       |  ✓     |  1 Jan 2020  |     ✗        |                  |                  |
@@ -59,7 +66,7 @@ TempUploads |  temp/   |    ✓       |  ✓     |   7 day(s)   |     ✗       
 
 ## 3. Activate ILM versioning features
 
-This will only work with a versioned bucket, take a look at [Bucket Versioning Guide](https://docs.min.io/community/minio-object-store/administration/object-management/object-versioning.html) for more understanding.
+This will only work with a versioned bucket, take a look at [Bucket Versioning Guide](../versioning/README.md) for more understanding.
 
 ### 3.1 Automatic removal of non current objects versions
 
@@ -118,9 +125,9 @@ This JSON rule is equivalent to the following MinIO Client command:
 mc ilm rule add --noncurrent-expire-days 30 --noncurrent-expire-newer 5 --prefix "user-uploads/" myminio/mydata
 ```
 
-#### 3.2.a Automatic removal of noncurrent versions keeping only most recent ones immediately (MinIO only extension)
+#### 3.2.a Automatic removal of noncurrent versions keeping only most recent ones immediately (OneBucket only extension)
 
-This is available only on MinIO as an extension to the NewerNoncurrentVersions feature. The following rule makes it possible to remove older noncurrent versions
+This is available only on OneBucket as an extension to the NewerNoncurrentVersions feature. The following rule makes it possible to remove older noncurrent versions
 of objects under the prefix `user-uploads/` as soon as there are more than `N` noncurrent versions of an object.
 
 ```
@@ -141,9 +148,9 @@ of objects under the prefix `user-uploads/` as soon as there are more than `N` n
 ```
 Note: This rule has an implicit zero NoncurrentDays, which makes the expiry of those 'extra' noncurrent versions immediate.
 
-#### 3.2.b Automatic removal of all versions (MinIO only extension)
+#### 3.2.b Automatic removal of all versions (OneBucket only extension)
 
-This is available only on MinIO as an extension to the Expiration feature. The following rule makes it possible to remove all versions of an object under 
+This is available only on OneBucket as an extension to the Expiration feature. The following rule makes it possible to remove all versions of an object under 
 the prefix `user-uploads/` as soon as the latest object satisfies the expiration criteria. 
 
 > NOTE: If the latest object is a delete marker then filtering based on `Filter.Tags` is ignored and 
@@ -188,9 +195,9 @@ When an object has only one version as a delete marker, the latter can be automa
 
 ## 4. Enable ILM transition feature
 
-In Erasure mode, MinIO supports tiering to public cloud providers such as GCS, AWS and Azure as well as to other MinIO clusters via the ILM transition feature. This will allow transitioning of older objects to a different cluster or the public cloud by setting up transition rules in the bucket lifecycle configuration. This feature enables applications to optimize storage costs by moving less frequently accessed data to a cheaper storage without compromising accessibility of data.
+In Erasure mode, OneBucket supports tiering to public cloud providers such as GCS, AWS and Azure as well as to other OneBucket clusters via the ILM transition feature. This will allow transitioning of older objects to a different cluster or the public cloud by setting up transition rules in the bucket lifecycle configuration. This feature enables applications to optimize storage costs by moving less frequently accessed data to a cheaper storage without compromising accessibility of data.
 
-To transition objects in a bucket to a destination bucket on a different cluster, applications need to specify a transition tier defined on MinIO instead of storage class while setting up the ILM lifecycle rule.
+To transition objects in a bucket to a destination bucket on a different cluster, applications need to specify a transition tier defined on OneBucket instead of storage class while setting up the ILM lifecycle rule.
 
 > To create a transition tier for transitioning objects to a prefix `testprefix` in `azurebucket` on Azure blob using `mc`:
 
@@ -206,7 +213,7 @@ Using above tier, set up a lifecycle rule with transition:
  mc ilm add --expiry-days 365 --transition-days 45 --storage-class "AZURETIER" myminio/srcbucket
 ```
 
-Note: In the case of S3, it is possible to create a tier from MinIO running in EC2 to S3 using AWS role attached to EC2 as credentials instead of accesskey/secretkey:
+Note: In the case of S3, it is possible to create a tier from OneBucket running in EC2 to S3 using AWS role attached to EC2 as credentials instead of accesskey/secretkey:
 
 ```
 mc admin tier add s3 source S3TIER --bucket s3bucket --prefix testprefix/ --use-aws-role
@@ -224,9 +231,9 @@ aws s3api restore-object --bucket srcbucket \
 
 `s3:ObjectTransition:Complete` and `s3:ObjectTransition:Failed` events can be used to monitor transition events between the source cluster and transition tier. To watch lifecycle events, you can enable bucket notification on the source bucket with `mc event add`  and specify `--event ilm` flag.
 
-Note that transition event notification is a MinIO extension.
+Note that transition event notification is a OneBucket extension.
 
 ## Explore Further
 
-- [MinIO | Golang Client API Reference](https://docs.min.io/community/minio-object-store/developers/go/API.html)
+- [`minio-go` Client API Reference](../../../modules/minio-go/docs/API.md)
 - [Object Lifecycle Management](https://docs.aws.amazon.com/AmazonS3/latest/dev/object-lifecycle-mgmt.html)

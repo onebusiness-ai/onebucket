@@ -1,14 +1,21 @@
-# AssumeRoleWithCustomToken [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
+
+# AssumeRoleWithCustomToken
 
 ## Introduction
 
-To integrate with custom authentication methods using the [Identity Management Plugin](../iam/identity-management-plugin.md)), MinIO provides an STS API extension called `AssumeRoleWithCustomToken`.
+To integrate with custom authentication methods using the [Identity Management Plugin](../iam/identity-management-plugin.md)), OneBucket provides an STS API extension called `AssumeRoleWithCustomToken`.
 
 After configuring the plugin, use the generated Role ARN with `AssumeRoleWithCustomToken` to get temporary credentials to access object storage.
 
 ## API Request
 
-To make an STS API request with this method, send a POST request to the MinIO endpoint with following query parameters:
+To make an STS API request with this method, send a POST request to the OneBucket endpoint with following query parameters:
 
 | Parameter       | Type    | Required |                                                                      |
 |-----------------|---------|----------|----------------------------------------------------------------------|

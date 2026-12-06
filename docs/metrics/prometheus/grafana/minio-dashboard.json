@@ -21,7 +21,7 @@
       }
     ]
   },
-  "description": "MinIO Grafana Dashboard - https://min.io/",
+  "description": "OneBucket Grafana Dashboard",
   "editable": true,
   "fiscalYearStartMonth": 0,
   "gnetId": 13502,
@@ -33,7 +33,7 @@
       "includeVars": true,
       "keepTime": true,
       "tags": [
-        "minio"
+        "onebucket"
       ],
       "type": "dashboards"
     }
@@ -2352,7 +2352,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Total number of bytes received and sent on MinIO cluster",
+      "description": "Total number of bytes received and sent on OneBucket cluster",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -2596,7 +2596,7 @@
         "type": "prometheus",
         "uid": "${DS_PROMETHEUS}"
       },
-      "description": "Number of online drives per MinIO Server",
+      "description": "Number of online drives per OneBucket Server",
       "fieldConfig": {
         "defaults": {
           "color": {
@@ -3786,7 +3786,7 @@
   "refresh": "",
   "schemaVersion": 39,
   "tags": [
-    "minio"
+    "onebucket"
   ],
   "templating": {
     "list": [
@@ -3861,7 +3861,7 @@
     ]
   },
   "timezone": "",
-  "title": "MinIO Dashboard",
+  "title": "OneBucket Dashboard",
   "uid": "TgmJnqnnk",
   "version": 1,
   "weekStart": ""

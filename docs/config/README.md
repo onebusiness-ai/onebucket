@@ -1,14 +1,32 @@
-# MinIO Server Config Guide [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io) [![Docker Pulls](https://img.shields.io/docker/pulls/minio/minio.svg?maxAge=604800)](https://hub.docker.com/r/minio/minio/)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
+
+# OneBucket Server Config Guide
 
 ## Configuration Directory
 
-MinIO stores all its config as part of the server deployment, config is erasure coded on MinIO. On a fresh deployment MinIO automatically generates a new `config` and this config is available to be configured via `mc admin config` command. MinIO also encrypts all the config, IAM and policies content if KMS is configured. Please refer to how to encrypt your config and IAM credentials [here](https://github.com/minio/minio/blob/master/docs/kms/IAM.md).
+OneBucket stores all its config as part of the server deployment, config is erasure coded on OneBucket. On a fresh deployment OneBucket automatically generates a new `config` and this config is available to be configured via `mc admin config` command. OneBucket also encrypts all the config, IAM and policies content if KMS is configured. Please refer to how to encrypt your config and IAM credentials [here](../kms/IAM.md).
+
+### Environment variable names
+
+Every server environment variable is named `ONEBUCKET_*` (internal and debugging variables are named `_ONEBUCKET_*`), and this documentation uses those names throughout.
+
+The upstream `MINIO_*` and `_MINIO_*` names keep working as legacy aliases, so existing deployments do not need to be changed:
+
+- At startup, the server copies each `MINIO_X` variable to `ONEBUCKET_X`, unless `ONEBUCKET_X` is already set. When both are present, the `ONEBUCKET_X` value wins.
+- Keys in the config environment file (the file named by `ONEBUCKET_CONFIG_ENV_FILE`) are treated the same way: a `MINIO_X` entry is applied as `ONEBUCKET_X` unless the file also contains `ONEBUCKET_X`.
+
+Variables that belong to other programs keep their own names, for example the `MC_*` variables of the `mc` client.
 
 ### Certificate Directory
 
-TLS certificates by default are expected to be stored under ``${HOME}/.minio/certs`` directory. You need to place certificates here to enable `HTTPS` based access. Read more about [How to secure access to MinIO server with TLS](https://docs.min.io/community/minio-object-store/operations/network-encryption.html).
+TLS certificates by default are expected to be stored under ``${HOME}/.minio/certs`` directory. You need to place certificates here to enable `HTTPS` based access. Read more about [How to secure access to OneBucket server with TLS](../tls/README.md).
 
-Following is a sample directory structure for MinIO server with TLS certificates.
+Following is a sample directory structure for OneBucket server with TLS certificates.
 
 ```sh
 $ mc tree --files ~/.minio
@@ -23,12 +41,12 @@ You can provide a custom certs directory using `--certs-dir` command line option
 
 #### Credentials
 
-On MinIO admin credentials or root credentials are only allowed to be changed using ENVs namely `MINIO_ROOT_USER` and `MINIO_ROOT_PASSWORD`.
+On OneBucket admin credentials or root credentials are only allowed to be changed using ENVs namely `ONEBUCKET_ROOT_USER` and `ONEBUCKET_ROOT_PASSWORD`.
 
 ```sh
-export MINIO_ROOT_USER=minio
-export MINIO_ROOT_PASSWORD=minio13
-minio server /data
+export ONEBUCKET_ROOT_USER=admin
+export ONEBUCKET_ROOT_PASSWORD=change-me-to-a-long-secret
+onebucket server /data
 ```
 
 #### Site
@@ -50,22 +68,22 @@ KEY:
 site  label the server and its location
 
 ARGS:
-MINIO_SITE_NAME     (string)    name for the site e.g. "cal-rack0"
-MINIO_SITE_REGION   (string)    name of the location of the server e.g. "us-west-1"
-MINIO_SITE_COMMENT  (sentence)  optionally add a comment to this setting
+ONEBUCKET_SITE_NAME     (string)    name for the site e.g. "cal-rack0"
+ONEBUCKET_SITE_REGION   (string)    name of the location of the server e.g. "us-west-1"
+ONEBUCKET_SITE_COMMENT  (sentence)  optionally add a comment to this setting
 ```
 
 Example:
 
 ```sh
-export MINIO_SITE_REGION="us-west-0"
-export MINIO_SITE_NAME="sfo-rack-1"
-minio server /data
+export ONEBUCKET_SITE_REGION="us-west-0"
+export ONEBUCKET_SITE_NAME="sfo-rack-1"
+onebucket server /data
 ```
 
 ### Storage Class
 
-By default, parity for objects with standard storage class is set to `N/2`, and parity for objects with reduced redundancy storage class objects is set to `2`. Read more about storage class support in MinIO server [here](https://github.com/minio/minio/blob/master/docs/erasure/storage-class/README.md).
+By default, parity for objects with standard storage class is set to `N/2`, and parity for objects with reduced redundancy storage class objects is set to `2`. Read more about storage class support in OneBucket server [here](../erasure/storage-class/README.md).
 
 ```
 KEY:
@@ -84,16 +102,16 @@ KEY:
 storage_class  define object level redundancy
 
 ARGS:
-MINIO_STORAGE_CLASS_STANDARD  (string)    set the parity count for default standard storage class e.g. "EC:4"
-MINIO_STORAGE_CLASS_RRS       (string)    set the parity count for reduced redundancy storage class e.g. "EC:2"
-MINIO_STORAGE_CLASS_COMMENT   (sentence)  optionally add a comment to this setting
+ONEBUCKET_STORAGE_CLASS_STANDARD  (string)    set the parity count for default standard storage class e.g. "EC:4"
+ONEBUCKET_STORAGE_CLASS_RRS       (string)    set the parity count for reduced redundancy storage class e.g. "EC:2"
+ONEBUCKET_STORAGE_CLASS_COMMENT   (sentence)  optionally add a comment to this setting
 ```
 
 #### Etcd
 
-MinIO supports storing encrypted IAM assets in etcd, if KMS is configured. Please refer to how to encrypt your config and IAM credentials [here](https://github.com/minio/minio/blob/master/docs/kms/IAM.md).
+OneBucket supports storing encrypted IAM assets in etcd, if KMS is configured. Please refer to how to encrypt your config and IAM credentials [here](../kms/IAM.md).
 
-> NOTE: if *path_prefix* is set then MinIO will not federate your buckets, namespaced IAM assets are assumed as isolated tenants, only buckets are considered globally unique but performing a lookup with a *bucket* which belongs to a different tenant will fail unlike federated setups where MinIO would port-forward and route the request to relevant cluster accordingly. This is a special feature, federated deployments should not need to set *path_prefix*.
+> NOTE: if *path_prefix* is set then OneBucket will not federate your buckets, namespaced IAM assets are assumed as isolated tenants, only buckets are considered globally unique but performing a lookup with a *bucket* which belongs to a different tenant will fail unlike federated setups where OneBucket would port-forward and route the request to relevant cluster accordingly. This is a special feature, federated deployments should not need to set *path_prefix*.
 
 ```
 KEY:
@@ -115,17 +133,17 @@ KEY:
 etcd  federate multiple clusters for IAM and Bucket DNS
 
 ARGS:
-MINIO_ETCD_ENDPOINTS*       (csv)       comma separated list of etcd endpoints e.g. "http://localhost:2379"
-MINIO_ETCD_PATH_PREFIX      (path)      namespace prefix to isolate tenants e.g. "customer1/"
-MINIO_ETCD_COREDNS_PATH     (path)      shared bucket DNS records, default is "/skydns"
-MINIO_ETCD_CLIENT_CERT      (path)      client cert for mTLS authentication
-MINIO_ETCD_CLIENT_CERT_KEY  (path)      client cert key for mTLS authentication
-MINIO_ETCD_COMMENT          (sentence)  optionally add a comment to this setting
+ONEBUCKET_ETCD_ENDPOINTS*       (csv)       comma separated list of etcd endpoints e.g. "http://localhost:2379"
+ONEBUCKET_ETCD_PATH_PREFIX      (path)      namespace prefix to isolate tenants e.g. "customer1/"
+ONEBUCKET_ETCD_COREDNS_PATH     (path)      shared bucket DNS records, default is "/skydns"
+ONEBUCKET_ETCD_CLIENT_CERT      (path)      client cert for mTLS authentication
+ONEBUCKET_ETCD_CLIENT_CERT_KEY  (path)      client cert key for mTLS authentication
+ONEBUCKET_ETCD_COMMENT          (sentence)  optionally add a comment to this setting
 ```
 
 ### API
 
-By default, there is no limitation on the number of concurrent requests that a server/cluster processes at the same time. However, it is possible to impose such limitation using the API subsystem. Read more about throttling limitation in MinIO server [here](https://github.com/minio/minio/blob/master/docs/throttle/README.md).
+By default, there is no limitation on the number of concurrent requests that a server/cluster processes at the same time. However, it is possible to impose such limitation using the API subsystem. Read more about throttling limitation in OneBucket server [here](../throttle/README.md).
 
 ```
 KEY:
@@ -139,7 +157,7 @@ remote_transport_deadline       (duration)  set the deadline for API requests on
 list_quorum                     (string)    set the acceptable quorum expected for list operations e.g. "optimal", "reduced", "disk", "strict", "auto" (default: 'strict')
 replication_priority            (string)    set replication priority (default: 'auto')
 replication_max_workers         (number)    set the maximum number of replication workers (default: '500')
-replication_max_lrg_workers     (number)    set the maximum number of replication workers MinIO uses to replicate large objects between sites. (default: '10')
+replication_max_lrg_workers     (number)    set the maximum number of replication workers OneBucket uses to replicate large objects between sites. (default: '10')
 transition_workers              (number)    set the number of transition workers (default: '100')
 stale_uploads_expiry            (duration)  set to expire stale multipart uploads older than this values (default: '24h')
 stale_uploads_cleanup_interval  (duration)  set to change intervals when stale multipart uploads are expired (default: '6h')
@@ -153,26 +171,26 @@ object_max_versions             (number)    set max allowed number of versions p
 or environment variables
 
 ```
-MINIO_API_REQUESTS_MAX                    (number)    set the maximum number of concurrent requests (default: 'auto')
-MINIO_API_CLUSTER_DEADLINE                (duration)  set the deadline for cluster readiness check (default: '10s')
-MINIO_API_CORS_ALLOW_ORIGIN               (csv)       set comma separated list of origins allowed for CORS requests (default: '*')
-MINIO_API_REMOTE_TRANSPORT_DEADLINE       (duration)  set the deadline for API requests on remote transports while proxying between federated instances e.g. "2h" (default: '2h')
-MINIO_API_LIST_QUORUM                     (string)    set the acceptable quorum expected for list operations e.g. "optimal", "reduced", "disk", "strict", "auto" (default: 'strict')
-MINIO_API_REPLICATION_PRIORITY            (string)    set replication priority (default: 'auto')
-MINIO_API_REPLICATION_MAX_WORKERS         (number)    set the maximum number of replication workers (default: '500')
-MINIO_API_TRANSITION_WORKERS              (number)    set the number of transition workers (default: '100')
-MINIO_API_STALE_UPLOADS_EXPIRY            (duration)  set to expire stale multipart uploads older than this values (default: '24h')
-MINIO_API_STALE_UPLOADS_CLEANUP_INTERVAL  (duration)  set to change intervals when stale multipart uploads are expired (default: '6h')
-MINIO_API_DELETE_CLEANUP_INTERVAL         (duration)  set to change intervals when deleted objects are permanently deleted from ".trash" folder (default: '5m')
-MINIO_API_ODIRECT                         (boolean)   set to enable or disable O_DIRECT for writes under special conditions. NOTE: do not disable O_DIRECT without prior testing (default: 'on')
-MINIO_API_ROOT_ACCESS                     (boolean)   turn 'off' root credential access for all API calls including s3, admin operations (default: 'on')
-MINIO_API_SYNC_EVENTS                     (boolean)   set to enable synchronous bucket notifications (default: 'off')
-MINIO_API_OBJECT_MAX_VERSIONS             (number)    set max allowed number of versions per object (default: '9223372036854775807')
+ONEBUCKET_API_REQUESTS_MAX                    (number)    set the maximum number of concurrent requests (default: 'auto')
+ONEBUCKET_API_CLUSTER_DEADLINE                (duration)  set the deadline for cluster readiness check (default: '10s')
+ONEBUCKET_API_CORS_ALLOW_ORIGIN               (csv)       set comma separated list of origins allowed for CORS requests (default: '*')
+ONEBUCKET_API_REMOTE_TRANSPORT_DEADLINE       (duration)  set the deadline for API requests on remote transports while proxying between federated instances e.g. "2h" (default: '2h')
+ONEBUCKET_API_LIST_QUORUM                     (string)    set the acceptable quorum expected for list operations e.g. "optimal", "reduced", "disk", "strict", "auto" (default: 'strict')
+ONEBUCKET_API_REPLICATION_PRIORITY            (string)    set replication priority (default: 'auto')
+ONEBUCKET_API_REPLICATION_MAX_WORKERS         (number)    set the maximum number of replication workers (default: '500')
+ONEBUCKET_API_TRANSITION_WORKERS              (number)    set the number of transition workers (default: '100')
+ONEBUCKET_API_STALE_UPLOADS_EXPIRY            (duration)  set to expire stale multipart uploads older than this values (default: '24h')
+ONEBUCKET_API_STALE_UPLOADS_CLEANUP_INTERVAL  (duration)  set to change intervals when stale multipart uploads are expired (default: '6h')
+ONEBUCKET_API_DELETE_CLEANUP_INTERVAL         (duration)  set to change intervals when deleted objects are permanently deleted from ".trash" folder (default: '5m')
+ONEBUCKET_API_ODIRECT                         (boolean)   set to enable or disable O_DIRECT for writes under special conditions. NOTE: do not disable O_DIRECT without prior testing (default: 'on')
+ONEBUCKET_API_ROOT_ACCESS                     (boolean)   turn 'off' root credential access for all API calls including s3, admin operations (default: 'on')
+ONEBUCKET_API_SYNC_EVENTS                     (boolean)   set to enable synchronous bucket notifications (default: 'off')
+ONEBUCKET_API_OBJECT_MAX_VERSIONS             (number)    set max allowed number of versions per object (default: '9223372036854775807')
 ```
 
 #### Notifications
 
-Notification targets supported by MinIO are in the following list. To configure individual targets please refer to more detailed documentation [here](https://docs.min.io/community/minio-object-store/administration/monitoring.html#bucket-notifications).
+Notification targets supported by OneBucket are in the following list. To configure individual targets please refer to more detailed documentation [here](../bucket/notifications/README.md).
 
 ```
 notify_webhook        publish bucket notifications to webhook endpoints
@@ -189,7 +207,7 @@ notify_redis          publish bucket notifications to Redis datastores
 
 ### Accessing configuration
 
-All configuration changes can be made using [`mc admin config` get/set/reset/export/import commands](https://github.com/minio/mc/blob/master/docs/minio-admin-complete-guide.md).
+All configuration changes can be made using [`mc admin config` get/set/reset/export/import commands](../../modules/mc/README.md).
 
 #### List all config keys available
 
@@ -206,7 +224,7 @@ All configuration changes can be made using [`mc admin config` get/set/reset/exp
 e.g: `mc admin config set myminio/ etcd` returns available `etcd` config args
 
 ```
-~ mc admin config set play/ etcd
+~ mc admin config set myminio/ etcd
 KEY:
 etcd  federate multiple clusters for IAM and Bucket DNS
 
@@ -222,17 +240,17 @@ comment          (sentence)  optionally add a comment to this setting
 To get ENV equivalent for each config args use `--env` flag
 
 ```
-~ mc admin config set play/ etcd --env
+~ mc admin config set myminio/ etcd --env
 KEY:
 etcd  federate multiple clusters for IAM and Bucket DNS
 
 ARGS:
-MINIO_ETCD_ENDPOINTS*       (csv)       comma separated list of etcd endpoints e.g. "http://localhost:2379"
-MINIO_ETCD_PATH_PREFIX      (path)      namespace prefix to isolate tenants e.g. "customer1/"
-MINIO_ETCD_COREDNS_PATH     (path)      shared bucket DNS records, default is "/skydns"
-MINIO_ETCD_CLIENT_CERT      (path)      client cert for mTLS authentication
-MINIO_ETCD_CLIENT_CERT_KEY  (path)      client cert key for mTLS authentication
-MINIO_ETCD_COMMENT          (sentence)  optionally add a comment to this setting
+ONEBUCKET_ETCD_ENDPOINTS*       (csv)       comma separated list of etcd endpoints e.g. "http://localhost:2379"
+ONEBUCKET_ETCD_PATH_PREFIX      (path)      namespace prefix to isolate tenants e.g. "customer1/"
+ONEBUCKET_ETCD_COREDNS_PATH     (path)      shared bucket DNS records, default is "/skydns"
+ONEBUCKET_ETCD_CLIENT_CERT      (path)      client cert for mTLS authentication
+ONEBUCKET_ETCD_CLIENT_CERT_KEY  (path)      client cert key for mTLS authentication
+ONEBUCKET_ETCD_COMMENT          (sentence)  optionally add a comment to this setting
 ```
 
 This behavior is consistent across all keys; each key self-documents itself with valid examples.
@@ -307,34 +325,34 @@ Once set the healer settings are automatically applied without the need for serv
 
 ### Browser
 
-Enable or disable access to console web UI. By default it is set to `on`. You may override this field with `MINIO_BROWSER` environment variable.
+Enable or disable access to console web UI. By default it is set to `on`. You may override this field with `ONEBUCKET_BROWSER` environment variable.
 
 Example:
 
 ```sh
-export MINIO_BROWSER=off
-minio server /data
+export ONEBUCKET_BROWSER=off
+onebucket server /data
 ```
 
 ### Domain
 
-By default, MinIO supports path-style requests that are of the format <http://mydomain.com/bucket/object>. `MINIO_DOMAIN` environment variable is used to enable virtual-host-style requests. If the request `Host` header matches with `(.+).mydomain.com` then the matched pattern `$1` is used as bucket and the path is used as object. Read more about path-style and virtual-host-style [here](http://docs.aws.amazon.com/AmazonS3/latest/dev/RESTAPI.html).
+By default, OneBucket supports path-style requests that are of the format <http://mydomain.com/bucket/object>. `ONEBUCKET_DOMAIN` environment variable is used to enable virtual-host-style requests. If the request `Host` header matches with `(.+).mydomain.com` then the matched pattern `$1` is used as bucket and the path is used as object. Read more about path-style and virtual-host-style [here](http://docs.aws.amazon.com/AmazonS3/latest/dev/RESTAPI.html).
 
 Example:
 
 ```sh
-export MINIO_DOMAIN=mydomain.com
-minio server /data
+export ONEBUCKET_DOMAIN=mydomain.com
+onebucket server /data
 ```
 
-For advanced use cases `MINIO_DOMAIN` environment variable supports multiple-domains with comma separated values.
+For advanced use cases `ONEBUCKET_DOMAIN` environment variable supports multiple-domains with comma separated values.
 
 ```sh
-export MINIO_DOMAIN=sub1.mydomain.com,sub2.mydomain.com
-minio server /data
+export ONEBUCKET_DOMAIN=sub1.mydomain.com,sub2.mydomain.com
+onebucket server /data
 ```
 
 ## Explore Further
 
-* [MinIO Quickstart Guide](https://docs.min.io/community/minio-object-store/operations/deployments/baremetal-deploy-minio-on-redhat-linux.html)
-* [Configure MinIO Server with TLS](https://docs.min.io/community/minio-object-store/operations/network-encryption.html)
+* [OneBucket Quickstart Guide](../../README.md)
+* [Configure OneBucket Server with TLS](../tls/README.md)

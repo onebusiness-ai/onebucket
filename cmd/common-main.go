@@ -55,6 +55,7 @@ import (
 	"github.com/minio/minio/internal/color"
 	"github.com/minio/minio/internal/config"
 	"github.com/minio/minio/internal/kms"
+	"github.com/minio/minio/internal/legacyenv"
 	"github.com/minio/minio/internal/logger"
 	"github.com/minio/pkg/v3/certs"
 	"github.com/minio/pkg/v3/console"
@@ -65,7 +66,7 @@ import (
 
 // serverDebugLog will enable debug printing
 var (
-	serverDebugLog     = env.Get("_MINIO_SERVER_DEBUG", config.EnableOff) == config.EnableOn
+	serverDebugLog     = env.Get("_ONEBUCKET_SERVER_DEBUG", config.EnableOff) == config.EnableOn
 	currentReleaseTime time.Time
 	orchestrated       = IsKubernetes() || IsDocker()
 )
@@ -97,7 +98,7 @@ func init() {
 		globalVersionUnix = uint64(t.Unix())
 	}
 
-	globalIsCICD = env.Get("MINIO_CI_CD", "") != "" || env.Get("CI", "") != ""
+	globalIsCICD = env.Get("ONEBUCKET_CI_CD", "") != "" || env.Get("CI", "") != ""
 
 	console.SetColor("Debug", fcolor.New())
 
@@ -181,7 +182,7 @@ func minioConfigToConsoleFeatures() {
 	os.Setenv("CONSOLE_MINIO_SITE_REGION", globalSite.Region())
 	os.Setenv("CONSOLE_MINIO_REGION", globalSite.Region())
 
-	os.Setenv("CONSOLE_CERT_PASSWD", env.Get("MINIO_CERT_PASSWD", ""))
+	os.Setenv("CONSOLE_CERT_PASSWD", env.Get("ONEBUCKET_CERT_PASSWD", ""))
 
 	// This section sets Browser (console) stored config
 	if valueSCP := globalBrowserConfig.GetCSPolicy(); valueSCP != "" {
@@ -296,6 +297,10 @@ func initConsoleServer() (*consoleapi.Server, error) {
 
 // Check for updates and print a notification message
 func checkUpdate(mode string) {
+	if upstreamServicesDisabled {
+		return
+	}
+
 	updateURL := minioReleaseInfoURL
 	if runtime.GOOS == globalWindowsOSName {
 		updateURL = minioReleaseWindowsInfoURL
@@ -695,8 +700,26 @@ func loadEnvVarsFromFiles() {
 		if err != nil && !os.IsNotExist(err) {
 			logger.Fatal(err, "Unable to read the config environment file")
 		}
+		// Entries using the ONEBUCKET_* names are applied first, so that a
+		// legacy MINIO_* entry for the same setting never overrides them. A
+		// legacy entry does replace a value inherited from the process
+		// environment, as any other entry of this file does.
+		fileKeys := make(map[string]struct{}, len(ekvs))
 		for _, ekv := range ekvs {
-			os.Setenv(ekv.Key, ekv.Value)
+			if _, legacy := legacyenv.Canonical(ekv.Key); !legacy {
+				fileKeys[ekv.Key] = struct{}{}
+				os.Setenv(ekv.Key, ekv.Value)
+			}
+		}
+		for _, ekv := range ekvs {
+			name, legacy := legacyenv.Canonical(ekv.Key)
+			if !legacy {
+				continue
+			}
+			if _, ok := fileKeys[name]; ok {
+				continue
+			}
+			os.Setenv(name, ekv.Value)
 		}
 	}
 }
@@ -705,7 +728,7 @@ func serverHandleEarlyEnvVars() {
 	var err error
 	globalBrowserEnabled, err = config.ParseBool(env.Get(config.EnvBrowser, config.EnableOn))
 	if err != nil {
-		logger.Fatal(config.ErrInvalidBrowserValue(err), "Invalid MINIO_BROWSER value in environment variable")
+		logger.Fatal(config.ErrInvalidBrowserValue(err), "Invalid ONEBUCKET_BROWSER value in environment variable")
 	}
 }
 
@@ -715,12 +738,12 @@ func serverHandleEnvVars() {
 		if redirectURL := env.Get(config.EnvBrowserRedirectURL, ""); redirectURL != "" {
 			u, err := xnet.ParseHTTPURL(redirectURL)
 			if err != nil {
-				logger.Fatal(err, "Invalid MINIO_BROWSER_REDIRECT_URL value in environment variable")
+				logger.Fatal(err, "Invalid ONEBUCKET_BROWSER_REDIRECT_URL value in environment variable")
 			}
 			// Look for if URL has invalid values and return error.
 			if !isValidURLEndpoint((*url.URL)(u)) {
 				err := fmt.Errorf("URL contains unexpected resources, expected URL to be one of http(s)://console.example.com or as a subpath via API endpoint http(s)://minio.example.com/minio format: %v", u)
-				logger.Fatal(err, "Invalid MINIO_BROWSER_REDIRECT_URL value is environment variable")
+				logger.Fatal(err, "Invalid ONEBUCKET_BROWSER_REDIRECT_URL value is environment variable")
 			}
 			globalBrowserRedirectURL = u
 		}
@@ -730,12 +753,12 @@ func serverHandleEnvVars() {
 	if serverURL := env.Get(config.EnvMinIOServerURL, ""); serverURL != "" {
 		u, err := xnet.ParseHTTPURL(serverURL)
 		if err != nil {
-			logger.Fatal(err, "Invalid MINIO_SERVER_URL value in environment variable")
+			logger.Fatal(err, "Invalid ONEBUCKET_SERVER_URL value in environment variable")
 		}
 		// Look for if URL has invalid values and return error.
 		if !isValidURLEndpoint((*url.URL)(u)) {
 			err := fmt.Errorf("URL contains unexpected resources, expected URL to be of http(s)://minio.example.com format: %v", u)
-			logger.Fatal(err, "Invalid MINIO_SERVER_URL value is environment variable")
+			logger.Fatal(err, "Invalid ONEBUCKET_SERVER_URL value is environment variable")
 		}
 		u.Path = "" // remove any path component such as `/`
 		globalMinioEndpoint = u.String()
@@ -744,7 +767,7 @@ func serverHandleEnvVars() {
 
 	globalFSOSync, err = config.ParseBool(env.Get(config.EnvFSOSync, config.EnableOff))
 	if err != nil {
-		logger.Fatal(config.ErrInvalidFSOSyncValue(err), "Invalid MINIO_FS_OSYNC value in environment variable")
+		logger.Fatal(config.ErrInvalidFSOSyncValue(err), "Invalid ONEBUCKET_FS_OSYNC value in environment variable")
 	}
 
 	rootDiskSize := env.Get(config.EnvRootDriveThresholdSize, "")
@@ -764,7 +787,7 @@ func serverHandleEnvVars() {
 		for domainName := range strings.SplitSeq(domains, config.ValueSeparator) {
 			if _, ok := dns2.IsDomainName(domainName); !ok {
 				logger.Fatal(config.ErrInvalidDomainValue(nil).Msgf("Unknown value `%s`", domainName),
-					"Invalid MINIO_DOMAIN value in environment variable")
+					"Invalid ONEBUCKET_DOMAIN value in environment variable")
 			}
 			globalDomainNames = append(globalDomainNames, domainName)
 		}
@@ -773,7 +796,7 @@ func serverHandleEnvVars() {
 		for _, domainName := range globalDomainNames {
 			if domainName == lcpSuf && len(globalDomainNames) > 1 {
 				logger.Fatal(config.ErrOverlappingDomainValue(nil).Msgf("Overlapping domains `%s` not allowed", globalDomainNames),
-					"Invalid MINIO_DOMAIN value in environment variable")
+					"Invalid ONEBUCKET_DOMAIN value in environment variable")
 			}
 		}
 	}
@@ -787,7 +810,7 @@ func serverHandleEnvVars() {
 				// Checking if the IP is a DNS entry.
 				addrs, err := globalDNSCache.LookupHost(GlobalContext, endpoint)
 				if err != nil {
-					logger.FatalIf(err, "Unable to initialize MinIO server with [%s] invalid entry found in MINIO_PUBLIC_IPS", endpoint)
+					logger.FatalIf(err, "Unable to initialize OneBucket server with [%s] invalid entry found in ONEBUCKET_PUBLIC_IPS", endpoint)
 				}
 				for _, addr := range addrs {
 					domainIPs.Add(addr)
@@ -806,30 +829,30 @@ func serverHandleEnvVars() {
 		updateDomainIPs(domainIPs)
 	}
 
-	// In place update is true by default if the MINIO_UPDATE is not set
-	// or is not set to 'off', if MINIO_UPDATE is set to 'off' then
+	// In place update is true by default if the ONEBUCKET_UPDATE is not set
+	// or is not set to 'off', if ONEBUCKET_UPDATE is set to 'off' then
 	// in-place update is off.
 	globalInplaceUpdateDisabled = strings.EqualFold(env.Get(config.EnvUpdate, config.EnableOn), config.EnableOff)
 
 	// Check if the supported credential env vars,
-	// "MINIO_ROOT_USER" and "MINIO_ROOT_PASSWORD" are provided
+	// "ONEBUCKET_ROOT_USER" and "ONEBUCKET_ROOT_PASSWORD" are provided
 	// Warn user if deprecated environment variables,
-	// "MINIO_ACCESS_KEY" and "MINIO_SECRET_KEY", are defined
+	// "ONEBUCKET_ACCESS_KEY" and "ONEBUCKET_SECRET_KEY", are defined
 	// Check all error conditions first
 	//nolint:gocritic
 	if !env.IsSet(config.EnvRootUser) && env.IsSet(config.EnvRootPassword) {
-		logger.Fatal(config.ErrMissingEnvCredentialRootUser(nil), "Unable to start MinIO")
+		logger.Fatal(config.ErrMissingEnvCredentialRootUser(nil), "Unable to start OneBucket")
 	} else if env.IsSet(config.EnvRootUser) && !env.IsSet(config.EnvRootPassword) {
-		logger.Fatal(config.ErrMissingEnvCredentialRootPassword(nil), "Unable to start MinIO")
+		logger.Fatal(config.ErrMissingEnvCredentialRootPassword(nil), "Unable to start OneBucket")
 	} else if !env.IsSet(config.EnvRootUser) && !env.IsSet(config.EnvRootPassword) {
 		if !env.IsSet(config.EnvAccessKey) && env.IsSet(config.EnvSecretKey) {
-			logger.Fatal(config.ErrMissingEnvCredentialAccessKey(nil), "Unable to start MinIO")
+			logger.Fatal(config.ErrMissingEnvCredentialAccessKey(nil), "Unable to start OneBucket")
 		} else if env.IsSet(config.EnvAccessKey) && !env.IsSet(config.EnvSecretKey) {
-			logger.Fatal(config.ErrMissingEnvCredentialSecretKey(nil), "Unable to start MinIO")
+			logger.Fatal(config.ErrMissingEnvCredentialSecretKey(nil), "Unable to start OneBucket")
 		}
 	}
 
-	globalEnableSyncBoot = env.Get("MINIO_SYNC_BOOT", config.EnableOff) == config.EnableOn
+	globalEnableSyncBoot = env.Get("ONEBUCKET_SYNC_BOOT", config.EnableOff) == config.EnableOn
 }
 
 func loadRootCredentials() auth.Credentials {

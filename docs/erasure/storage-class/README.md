@@ -1,14 +1,21 @@
-# MinIO Storage Class Quickstart Guide [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-MinIO server supports storage class in erasure coding mode. This allows configurable data and parity drives per object.
+# OneBucket Storage Class Quickstart Guide
 
-This page is intended as a summary of MinIO Erasure Coding. For a more complete explanation, see <https://docs.min.io/community/minio-object-store/operations/concepts/erasure-coding.html>.
+OneBucket server supports storage class in erasure coding mode. This allows configurable data and parity drives per object.
+
+This page is intended as a summary of OneBucket Erasure Coding. For a more complete explanation, see <../README.md>.
 
 ## Overview
 
-MinIO supports two storage classes, Reduced Redundancy class and Standard class. These classes can be defined using environment variables
-set before starting MinIO server. After the data and parity drives for each storage class are defined using environment variables,
-you can set the storage class of an object via request metadata field `x-amz-storage-class`. MinIO server then honors the storage class by
+OneBucket supports two storage classes, Reduced Redundancy class and Standard class. These classes can be defined using environment variables
+set before starting OneBucket server. After the data and parity drives for each storage class are defined using environment variables,
+you can set the storage class of an object via request metadata field `x-amz-storage-class`. OneBucket server then honors the storage class by
 saving the object in specific number of data and parity drives.
 
 ## Storage usage
@@ -17,11 +24,11 @@ The selection of varying data and parity drives has a direct impact on the drive
 redundancy or better drive space utilization.
 
 To get an idea of how various combinations of data and parity drives affect the storage usage, let’s take an example of a 100 MiB file stored
-on 16 drive MinIO deployment. If you use eight data and eight parity drives, the file space usage will be approximately twice, i.e. 100 MiB
+on 16 drive OneBucket deployment. If you use eight data and eight parity drives, the file space usage will be approximately twice, i.e. 100 MiB
 file will take 200 MiB space. But, if you use ten data and six parity drives, same 100 MiB file takes around 160 MiB. If you use 14 data and
 two parity drives, 100 MiB file takes only approximately 114 MiB.
 
-Below is a list of data/parity drives and corresponding _approximate_ storage space usage on a 16 drive MinIO deployment. The field _storage
+Below is a list of data/parity drives and corresponding _approximate_ storage space usage on a 16 drive OneBucket deployment. The field _storage
 usage ratio_ is simply the drive space used by the file after erasure-encoding, divided by actual file size.
 
 | Total Drives (N) | Data Drives (D) | Parity Drives (P) | Storage Usage Ratio |
@@ -53,7 +60,7 @@ The default value for the `STANDARD` storage class depends on the number of volu
 | 6-7              |                 EC:3  |
 | 8 or more        |                 EC:4  |
 
-For more complete documentation on Erasure Set sizing, see the [MinIO Documentation on Erasure Sets](https://docs.min.io/community/minio-object-store/operations/concepts/erasure-coding.html#erasure-sets).
+For more on Erasure Set sizing, see the [Erasure Code guide](../README.md).
 
 ### Allowed values for REDUCED_REDUNDANCY storage class
 
@@ -70,26 +77,26 @@ Default value for `REDUCED_REDUNDANCY` storage class is `1`.
 
 The format to set storage class environment variables is as follows
 
-`MINIO_STORAGE_CLASS_STANDARD=EC:parity`
-`MINIO_STORAGE_CLASS_RRS=EC:parity`
+`ONEBUCKET_STORAGE_CLASS_STANDARD=EC:parity`
+`ONEBUCKET_STORAGE_CLASS_RRS=EC:parity`
 
-For example, set `MINIO_STORAGE_CLASS_RRS` parity 2 and `MINIO_STORAGE_CLASS_STANDARD` parity 3
+For example, set `ONEBUCKET_STORAGE_CLASS_RRS` parity 2 and `ONEBUCKET_STORAGE_CLASS_STANDARD` parity 3
 
 ```sh
-export MINIO_STORAGE_CLASS_STANDARD=EC:3
-export MINIO_STORAGE_CLASS_RRS=EC:2
+export ONEBUCKET_STORAGE_CLASS_STANDARD=EC:3
+export ONEBUCKET_STORAGE_CLASS_RRS=EC:2
 ```
 
-Storage class can also be set via `mc admin config` get/set commands to update the configuration. Refer [storage class](https://github.com/minio/minio/tree/master/docs/config#storage-class) for
+Storage class can also be set via `mc admin config` get/set commands to update the configuration. Refer [storage class](../../config/README.md#storage-class) for
 more details.
 
 #### Note
 
-- If `STANDARD` storage class is set via environment variables or `mc admin config` get/set commands, and `x-amz-storage-class` is not present in request metadata, MinIO server will
+- If `STANDARD` storage class is set via environment variables or `mc admin config` get/set commands, and `x-amz-storage-class` is not present in request metadata, OneBucket server will
 apply `STANDARD` storage class to the object. This means the data and parity drives will be used as set in `STANDARD` storage class.
 
-- If storage class is not defined before starting MinIO server, and subsequent PutObject metadata field has `x-amz-storage-class` present
-with values `REDUCED_REDUNDANCY` or `STANDARD`, MinIO server uses default parity values.
+- If storage class is not defined before starting OneBucket server, and subsequent PutObject metadata field has `x-amz-storage-class` present
+with values `REDUCED_REDUNDANCY` or `STANDARD`, OneBucket server uses default parity values.
 
 ### Set metadata
 

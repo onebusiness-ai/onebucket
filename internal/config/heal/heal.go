@@ -36,10 +36,10 @@ const (
 	IOCount      = "max_io"
 	DriveWorkers = "drive_workers"
 
-	EnvBitrot       = "MINIO_HEAL_BITROTSCAN"
-	EnvSleep        = "MINIO_HEAL_MAX_SLEEP"
-	EnvIOCount      = "MINIO_HEAL_MAX_IO"
-	EnvDriveWorkers = "MINIO_HEAL_DRIVE_WORKERS"
+	EnvBitrot       = "ONEBUCKET_HEAL_BITROTSCAN"
+	EnvSleep        = "ONEBUCKET_HEAL_MAX_SLEEP"
+	EnvIOCount      = "ONEBUCKET_HEAL_MAX_IO"
+	EnvDriveWorkers = "ONEBUCKET_HEAL_DRIVE_WORKERS"
 )
 
 var configMutex sync.RWMutex

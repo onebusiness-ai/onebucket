@@ -83,7 +83,7 @@ func (s ConnSettings) getDefaultTransport(maxIdleConnsPerHost int) *http.Transpo
 		WriteBufferSize:       WriteBufferSize,
 		ReadBufferSize:        ReadBufferSize,
 		IdleConnTimeout:       15 * time.Second,
-		ResponseHeaderTimeout: 15 * time.Minute, // Conservative timeout is the default (for MinIO internode)
+		ResponseHeaderTimeout: 15 * time.Minute, // Conservative timeout is the default (for OneBucket internode)
 		TLSHandshakeTimeout:   10 * time.Second,
 		TLSClientConfig:       &tlsClientConfig,
 		ForceAttemptHTTP2:     s.EnableHTTP2,

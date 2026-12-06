@@ -21,8 +21,8 @@ package config
 var (
 	ErrInvalidXLValue = newErrFn(
 		"Invalid drive path",
-		"Please provide a fresh drive for single drive MinIO setup",
-		"MinIO only supports fresh drive paths",
+		"Please provide a fresh drive for single drive OneBucket setup",
+		"OneBucket only supports fresh drive paths",
 	)
 
 	ErrInvalidBrowserValue = newErrFn(
@@ -40,7 +40,7 @@ var (
 	ErrOverlappingDomainValue = newErrFn(
 		"Overlapping domain values",
 		"Please check the passed value",
-		"MINIO_DOMAIN only accepts non-overlapping domain values",
+		"ONEBUCKET_DOMAIN only accepts non-overlapping domain values",
 	)
 
 	ErrInvalidDomainValue = newErrFn(
@@ -64,7 +64,7 @@ var (
 	ErrInvalidConfigDecryptionKey = newErrFn(
 		"Incorrect encryption key to decrypt internal data",
 		"Please set the correct default KMS key value or the correct root credentials for older MinIO versions.",
-		`Revert MINIO_KMS_KES_KEY_NAME or MINIO_ROOT_USER/MINIO_ROOT_PASSWORD (for older MinIO versions) to be able to decrypt the internal data again.`,
+		`Revert ONEBUCKET_KMS_KES_KEY_NAME or ONEBUCKET_ROOT_USER/ONEBUCKET_ROOT_PASSWORD (for older MinIO versions) to be able to decrypt the internal data again.`,
 	)
 
 	ErrInvalidCredentials = newErrFn(
@@ -82,25 +82,25 @@ var (
 	ErrMissingEnvCredentialRootUser = newErrFn(
 		"Missing credential environment variable, \""+EnvRootUser+"\"",
 		"Environment variable \""+EnvRootUser+"\" is missing",
-		`Root user name (access key) and root password (secret key) are expected to be specified via environment variables MINIO_ROOT_USER and MINIO_ROOT_PASSWORD respectively`,
+		`Root user name (access key) and root password (secret key) are expected to be specified via environment variables ONEBUCKET_ROOT_USER and ONEBUCKET_ROOT_PASSWORD respectively`,
 	)
 
 	ErrMissingEnvCredentialRootPassword = newErrFn(
 		"Missing credential environment variable, \""+EnvRootPassword+"\"",
 		"Environment variable \""+EnvRootPassword+"\" is missing",
-		`Root user name (access key) and root password (secret key) are expected to be specified via environment variables MINIO_ROOT_USER and MINIO_ROOT_PASSWORD respectively`,
+		`Root user name (access key) and root password (secret key) are expected to be specified via environment variables ONEBUCKET_ROOT_USER and ONEBUCKET_ROOT_PASSWORD respectively`,
 	)
 
 	ErrMissingEnvCredentialAccessKey = newErrFn(
 		"Missing credential environment variable, \""+EnvAccessKey+"\"",
 		"Environment variables \""+EnvAccessKey+"\" and \""+EnvSecretKey+"\" are deprecated",
-		`Root user name (access key) and root password (secret key) are expected to be specified via environment variables MINIO_ROOT_USER and MINIO_ROOT_PASSWORD respectively`,
+		`Root user name (access key) and root password (secret key) are expected to be specified via environment variables ONEBUCKET_ROOT_USER and ONEBUCKET_ROOT_PASSWORD respectively`,
 	)
 
 	ErrMissingEnvCredentialSecretKey = newErrFn(
 		"Missing credential environment variable, \""+EnvSecretKey+"\"",
 		"Environment variables \""+EnvSecretKey+"\" and \""+EnvAccessKey+"\" are deprecated",
-		`Root user name (access key) and root password (secret key) are expected to be specified via environment variables MINIO_ROOT_USER and MINIO_ROOT_PASSWORD respectively`,
+		`Root user name (access key) and root password (secret key) are expected to be specified via environment variables ONEBUCKET_ROOT_USER and ONEBUCKET_ROOT_PASSWORD respectively`,
 	)
 
 	ErrInvalidErasureEndpoints = newErrFn(
@@ -118,14 +118,14 @@ var (
 	ErrStorageClassValue = newErrFn(
 		"Invalid storage class value",
 		"Please check the value",
-		`MINIO_STORAGE_CLASS_STANDARD: Format "EC:<Default_Parity_Standard_Class>" (e.g. "EC:3"). This sets the number of parity drives for MinIO server in Standard mode. Objects are stored in Standard mode, if storage class is not defined in Put request
-MINIO_STORAGE_CLASS_RRS: Format "EC:<Default_Parity_Reduced_Redundancy_Class>" (e.g. "EC:3"). This sets the number of parity drives for MinIO server in Reduced Redundancy mode. Objects are stored in Reduced Redundancy mode, if Put request specifies RRS storage class
+		`ONEBUCKET_STORAGE_CLASS_STANDARD: Format "EC:<Default_Parity_Standard_Class>" (e.g. "EC:3"). This sets the number of parity drives for OneBucket server in Standard mode. Objects are stored in Standard mode, if storage class is not defined in Put request
+ONEBUCKET_STORAGE_CLASS_RRS: Format "EC:<Default_Parity_Reduced_Redundancy_Class>" (e.g. "EC:3"). This sets the number of parity drives for OneBucket server in Reduced Redundancy mode. Objects are stored in Reduced Redundancy mode, if Put request specifies RRS storage class
 Refer to the link https://github.com/minio/minio/tree/master/docs/erasure/storage-class for more information`,
 	)
 
 	ErrUnexpectedBackendVersion = newErrFn(
 		"Backend version seems to be too recent",
-		"Please update to the latest MinIO version",
+		"Please update to the latest OneBucket version",
 		"",
 	)
 
@@ -155,8 +155,8 @@ Examples:
 
 	ErrUnableToWriteInBackend = newErrFn(
 		"Unable to write to the backend",
-		"Please ensure MinIO binary has write permissions for the backend",
-		`Verify if MinIO binary is running as the same user who has write permissions for the backend`,
+		"Please ensure OneBucket binary has write permissions for the backend",
+		`Verify if OneBucket binary is running as the same user who has write permissions for the backend`,
 	)
 
 	ErrPortAlreadyInUse = newErrFn(
@@ -167,7 +167,7 @@ Examples:
 
 	ErrPortAccess = newErrFn(
 		"Unable to use specified port",
-		"Please ensure MinIO binary has 'cap_net_bind_service=+ep' permissions",
+		"Please ensure OneBucket binary has 'cap_net_bind_service=+ep' permissions",
 		`Use 'sudo setcap cap_net_bind_service=+ep /path/to/minio' to provide sufficient permissions`,
 	)
 
@@ -185,7 +185,7 @@ Examples:
 
 	ErrTLSNoPassword = newErrFn(
 		"Missing TLS password",
-		"Please set the password to environment variable `MINIO_CERT_PASSWD` so that the private key can be decrypted",
+		"Please set the password to environment variable `ONEBUCKET_CERT_PASSWD` so that the private key can be decrypted",
 		"",
 	)
 
@@ -203,32 +203,32 @@ Examples:
 
 	ErrTLSWrongPassword = newErrFn(
 		"Unable to decrypt the private key using the provided password",
-		"Please set the correct password in environment variable `MINIO_CERT_PASSWD`",
+		"Please set the correct password in environment variable `ONEBUCKET_CERT_PASSWD`",
 		"",
 	)
 
 	ErrUnexpectedError = newErrFn(
 		"Unexpected error",
-		"Please contact MinIO at https://slack.min.io",
+		"Please report this to the OneBucket project with the server logs attached",
 		"",
 	)
 
 	ErrInvalidCompressionIncludesValue = newErrFn(
 		"Invalid compression include value",
 		"Please check the passed value",
-		"Compress extensions/mime-types are delimited by `,`. For eg, MINIO_COMPRESS_MIME_TYPES=\"A,B,C\"",
+		"Compress extensions/mime-types are delimited by `,`. For eg, ONEBUCKET_COMPRESS_MIME_TYPES=\"A,B,C\"",
 	)
 
 	ErrInvalidReplicationWorkersValue = newErrFn(
 		"Invalid value for replication workers",
 		"",
-		"MINIO_API_REPLICATION_WORKERS: should be > 0",
+		"ONEBUCKET_API_REPLICATION_WORKERS: should be > 0",
 	)
 
 	ErrInvalidTransitionWorkersValue = newErrFn(
 		"Invalid value for transition workers",
 		"",
-		"MINIO_API_TRANSITION_WORKERS: should be >= GOMAXPROCS/2",
+		"ONEBUCKET_API_TRANSITION_WORKERS: should be >= GOMAXPROCS/2",
 	)
 	ErrInvalidBatchKeyRotationWorkersWait = newErrFn(
 		"Invalid value for batch key rotation workers wait",

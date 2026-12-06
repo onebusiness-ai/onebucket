@@ -1,6 +1,6 @@
 ---
 name: Bug report
-about: Report a bug in MinIO (community edition is source-only)
+about: Report a bug in OneBucket
 title: ''
 labels: community, triage
 assignees: ''
@@ -9,11 +9,11 @@ assignees: ''
 
 ## IMPORTANT NOTES
 
-**Community Edition**: MinIO community edition is now source-only. Install via `go install github.com/minio/minio@latest`
+**This is the OneBucket issue tracker.** OneBucket is a community fork of the open-source MinIO server and is not affiliated with MinIO, Inc. Please do not report OneBucket issues to MinIO, Inc. or its community channels.
 
-**Feature Requests**: We are no longer accepting feature requests for the community edition. For feature requests and enterprise support, please subscribe to [MinIO Enterprise Support](https://min.io/pricing).
+**Best effort**: OneBucket is distributed as source code only and is provided without any support commitment. Issues are addressed on a best-effort basis; there are no response-time guarantees.
 
-**Urgent Issues**: If this case is urgent or affects production, please subscribe to [SUBNET](https://min.io/pricing) for 24/7 enterprise support.
+**Security issues**: do not report vulnerabilities here. See `SECURITY.md` in the root of the repository.
 
 <!--- Provide a general summary of the issue in the Title above -->
 
@@ -32,7 +32,7 @@ assignees: ''
 ## Steps to Reproduce (for bugs)
 <!--- Provide a link to a live example, or an unambiguous set of steps to -->
 <!--- reproduce this bug. Include code to reproduce, if relevant -->
-<!--- and make sure you have followed https://github.com/minio/minio/tree/release/docs/debugging to capture relevant logs -->
+<!--- and make sure you have followed docs/debugging/README.md in this repository to capture relevant logs -->
 
 1.
 2.
@@ -45,10 +45,10 @@ assignees: ''
 
 ## Regression
 <!-- Is this issue a regression? (Yes / No) -->
-<!-- If Yes, optionally please include minio version or commit id or PR# that caused this regression, if you have these details. -->
+<!-- If Yes, optionally please include the onebucket version or commit id or PR# that caused this regression, if you have these details. -->
 
 ## Your Environment
 <!--- Include as many relevant details about the environment you experienced the bug in -->
-* Version used (`minio --version`):
+* Version used (`onebucket --version`):
 * Server setup and configuration:
 * Operating System and version (`uname -a`):

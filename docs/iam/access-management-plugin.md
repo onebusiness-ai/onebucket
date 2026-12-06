@@ -1,10 +1,17 @@
-# Access Management Plugin Guide [![Slack](https://slack.minio.io/slack?type=svg)](https://slack.minio.io)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-MinIO now includes support for using an Access Management Plugin. This is to allow object storage access control to be managed externally via a webhook.
+# Access Management Plugin Guide
 
-When configured, MinIO sends request and credential details for every API call to an external HTTP(S) endpoint and expects an allow/deny response. MinIO is thus able to delegate access management to an external system, and users are able to use a custom solution instead of S3 standard IAM policies.
+OneBucket now includes support for using an Access Management Plugin. This is to allow object storage access control to be managed externally via a webhook.
 
-Latency sensitive applications may notice an increased latency due to a request to the external plugin upon every authenticated request to MinIO. User are advised to provision their infrastructure such that latency and performance is acceptable.
+When configured, OneBucket sends request and credential details for every API call to an external HTTP(S) endpoint and expects an allow/deny response. OneBucket is thus able to delegate access management to an external system, and users are able to use a custom solution instead of S3 standard IAM policies.
+
+Latency sensitive applications may notice an increased latency due to a request to the external plugin upon every authenticated request to OneBucket. User are advised to provision their infrastructure such that latency and performance is acceptable.
 
 ## Quickstart
 
@@ -16,14 +23,14 @@ go run access-manager-plugin.go
 
 This program, lets the admin user perform any action and prevents all other users from performing `s3:Put*` operations.
 
-In another terminal start MinIO:
+In another terminal start OneBucket:
 
 ```sh
-export MINIO_CI_CD=1
-export MINIO_ROOT_USER=minio
-export MINIO_ROOT_PASSWORD=minio123
-export MINIO_POLICY_PLUGIN_URL=http://localhost:8080/
-minio server /tmp/disk{1...4}
+export ONEBUCKET_CI_CD=1
+export ONEBUCKET_ROOT_USER=minio
+export ONEBUCKET_ROOT_PASSWORD=minio123
+export ONEBUCKET_POLICY_PLUGIN_URL=http://localhost:8080/
+onebucket server /tmp/disk{1...4}
 ```
 
 Now, let's test it out with `mc`:
@@ -51,17 +58,17 @@ KEY:
 policy_plugin  enable Access Management Plugin for policy enforcement
 
 ARGS:
-MINIO_POLICY_PLUGIN_URL*          (url)       plugin hook endpoint (HTTP(S)) e.g. "http://localhost:8181/v1/data/httpapi/authz/allow"
-MINIO_POLICY_PLUGIN_AUTH_TOKEN    (string)    authorization header for plugin hook endpoint
-MINIO_POLICY_PLUGIN_ENABLE_HTTP2  (bool)      Enable experimental HTTP2 support to connect to plugin service (default: 'off')
-MINIO_POLICY_PLUGIN_COMMENT       (sentence)  optionally add a comment to this setting
+ONEBUCKET_POLICY_PLUGIN_URL*          (url)       plugin hook endpoint (HTTP(S)) e.g. "http://localhost:8181/v1/data/httpapi/authz/allow"
+ONEBUCKET_POLICY_PLUGIN_AUTH_TOKEN    (string)    authorization header for plugin hook endpoint
+ONEBUCKET_POLICY_PLUGIN_ENABLE_HTTP2  (bool)      Enable experimental HTTP2 support to connect to plugin service (default: 'off')
+ONEBUCKET_POLICY_PLUGIN_COMMENT       (sentence)  optionally add a comment to this setting
 ```
 
-By default this plugin uses HTTP 1.x. To enable HTTP2 use the `MINIO_POLICY_PLUGIN_ENABLE_HTTP2` environment variable.
+By default this plugin uses HTTP 1.x. To enable HTTP2 use the `ONEBUCKET_POLICY_PLUGIN_ENABLE_HTTP2` environment variable.
 
 ## Request and Response
 
-MinIO will make a `POST` request with a JSON body to the given plugin URL. If the auth token parameter is set, it will be sent as an authorization header.
+OneBucket will make a `POST` request with a JSON body to the given plugin URL. If the auth token parameter is set, it will be sent as an authorization header.
 
 The JSON body structure can be seen from this sample:
 
@@ -140,7 +147,7 @@ The JSON body structure can be seen from this sample:
 
 </details>
 
-The response expected by MinIO, is a JSON body with a boolean:
+The response expected by OneBucket, is a JSON body with a boolean:
 
 ```json
 {

@@ -26,6 +26,7 @@ import (
 	xnet "github.com/minio/pkg/v3/net"
 
 	"github.com/minio/minio/internal/color"
+	"github.com/minio/minio/internal/legacyenv"
 	"github.com/minio/minio/internal/logger"
 )
 
@@ -42,6 +43,9 @@ func printStartupMessage(apiEndpoints []string, err error) {
 		logger.Startup(color.Bold(banner))
 	}
 	logger.Startup(color.Bold(MinioBannerName))
+	if n := len(legacyenv.Used()); n > 0 {
+		logger.Startup(fmt.Sprintf("Note: %d legacy MINIO_* environment variable(s) in use, the ONEBUCKET_* names are preferred", n))
+	}
 	if err != nil {
 		if globalConsoleSys != nil {
 			globalConsoleSys.Send(GlobalContext, fmt.Sprintf("Server startup failed with '%v', some features may be missing", err))
@@ -144,7 +148,7 @@ func printServerCommonMsg(apiEndpoints []string) {
 
 // Prints startup message for Object API access, prints link to our SDK documentation.
 func printObjectAPIMsg() {
-	logger.Startup(color.Blue("\nDocs: ") + "https://docs.min.io")
+	// OneBucket has no documentation site yet.
 }
 
 func printLambdaTargets() {
@@ -184,11 +188,9 @@ func printCLIAccessMsg(endPoint string, alias string) {
 	// Get saved credentials.
 	cred := globalActiveCred
 
-	const mcQuickStartGuide = "https://docs.min.io/community/minio-object-store/reference/minio-mc.html#quickstart"
-
 	// Configure 'mc', following block prints platform specific information for minio client.
 	if color.IsTerminal() && (!globalServerCtxt.Anonymous && globalAPIConfig.permitRootAccess()) {
-		logger.Startup(color.Blue("\nCLI: ") + mcQuickStartGuide)
+		logger.Startup(color.Blue("\nCLI: "))
 		mcMessage := fmt.Sprintf("$ mc alias set '%s' '%s' '%s' '%s'", alias,
 			endPoint, cred.AccessKey, cred.SecretKey)
 		logger.Startup(fmt.Sprintf(getFormatStr(len(mcMessage), 3), mcMessage))

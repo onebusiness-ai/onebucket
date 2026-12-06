@@ -46,12 +46,12 @@ func genLDFlags(version string) string {
 // genReleaseTag prints release tag to the console for easy git tagging.
 func releaseTag(version string) (string, time.Time) {
 	relPrefix := "DEVELOPMENT"
-	if prefix := os.Getenv("MINIO_RELEASE"); prefix != "" {
+	if prefix := os.Getenv("ONEBUCKET_RELEASE"); prefix != "" {
 		relPrefix = prefix
 	}
 
 	relSuffix := ""
-	if hotfix := os.Getenv("MINIO_HOTFIX"); hotfix != "" {
+	if hotfix := os.Getenv("ONEBUCKET_HOTFIX"); hotfix != "" {
 		relSuffix = hotfix
 	}
 

@@ -1,16 +1,23 @@
-# How to monitor MinIO server with Prometheus? [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-[Prometheus](https://prometheus.io) is a cloud-native monitoring platform. Prometheus offers a multi-dimensional data model with time series data identified by metric name and key/value pairs. The data collection happens via a pull model over HTTP/HTTPS. Users looking to monitor their MinIO instances can point Prometheus configuration to scrape data from following endpoints. 
+# How to monitor OneBucket server with Prometheus?
 
-- MinIO exports Prometheus compatible data by default as an authorized endpoint at `/minio/v2/metrics/cluster`. 
-- MinIO exports Prometheus compatible data by default which is bucket centric as an authorized endpoint at `/minio/v2/metrics/bucket`.
+[Prometheus](https://prometheus.io) is a cloud-native monitoring platform. Prometheus offers a multi-dimensional data model with time series data identified by metric name and key/value pairs. The data collection happens via a pull model over HTTP/HTTPS. Users looking to monitor their OneBucket instances can point Prometheus configuration to scrape data from following endpoints. 
 
-This document explains how to setup Prometheus and configure it to scrape data from MinIO servers.
+- OneBucket exports Prometheus compatible data by default as an authorized endpoint at `/minio/v2/metrics/cluster`. 
+- OneBucket exports Prometheus compatible data by default which is bucket centric as an authorized endpoint at `/minio/v2/metrics/bucket`.
+
+This document explains how to setup Prometheus and configure it to scrape data from OneBucket servers.
 
 ## Prerequisites
 
-To get started with MinIO, refer [MinIO QuickStart Document](https://docs.min.io/community/minio-object-store/operations/deployments/baremetal-deploy-minio-on-redhat-linux.html).
-Follow below steps to get started with MinIO monitoring using Prometheus.
+To get started with OneBucket, refer [OneBucket QuickStart Document](../../../README.md).
+Follow below steps to get started with OneBucket monitoring using Prometheus.
 
 ### 1. Download Prometheus
 
@@ -36,20 +43,20 @@ Refer [Prometheus documentation](https://prometheus.io/docs/introduction/first_s
 
 ### 2. Configure authentication type for Prometheus metrics
 
-MinIO supports two authentication modes for Prometheus either `jwt` or `public`, by default MinIO runs in `jwt` mode. To allow public access without authentication for prometheus metrics set environment as follows.
+OneBucket supports two authentication modes for Prometheus either `jwt` or `public`, by default OneBucket runs in `jwt` mode. To allow public access without authentication for prometheus metrics set environment as follows.
 
 ```
-export MINIO_PROMETHEUS_AUTH_TYPE="public"
-minio server ~/test
+export ONEBUCKET_PROMETHEUS_AUTH_TYPE="public"
+onebucket server ~/test
 ```
 
 ### 3. Configuring Prometheus
 
 #### 3.1 Authenticated Prometheus config
 
-> If MinIO is configured to expose metrics without authentication, you don't need to use `mc` to generate prometheus config. You can skip reading further and move to 3.2 section.
+> If OneBucket is configured to expose metrics without authentication, you don't need to use `mc` to generate prometheus config. You can skip reading further and move to 3.2 section.
 
-The Prometheus endpoint in MinIO requires authentication by default. Prometheus supports a bearer token approach to authenticate prometheus scrape requests, override the default Prometheus config with the one generated using mc. To generate a Prometheus config for an alias, use [mc](https://docs.min.io/community/minio-object-store/reference/minio-mc.html#quickstart) as follows `mc admin prometheus generate <alias> [METRIC-TYPE]`. The valid values for METRIC-TYPE are `cluster`, `node`, `bucket` and `resource` and if not mentioned, it defaults to `cluster`.
+The Prometheus endpoint in OneBucket requires authentication by default. Prometheus supports a bearer token approach to authenticate prometheus scrape requests, override the default Prometheus config with the one generated using mc. To generate a Prometheus config for an alias, use [mc](../../../modules/mc/README.md) as follows `mc admin prometheus generate <alias> [METRIC-TYPE]`. The valid values for METRIC-TYPE are `cluster`, `node`, `bucket` and `resource` and if not mentioned, it defaults to `cluster`.
 
 The command will generate the `scrape_configs` section of the prometheus.yml as follows:
 
@@ -100,7 +107,7 @@ scrape_configs:
 
 #### 3.2 Public Prometheus config
 
-If Prometheus endpoint authentication type is set to `public`. Following prometheus config is sufficient to start scraping metrics data from MinIO.
+If Prometheus endpoint authentication type is set to `public`. Following prometheus config is sufficient to start scraping metrics data from OneBucket.
 This can be collected from any server once per collection.
 
 ##### Cluster
@@ -165,31 +172,31 @@ Start (or) Restart Prometheus service by running
 ./prometheus --config.file=prometheus.yml
 ```
 
-Here `prometheus.yml` is the name of configuration file. You can now see MinIO metrics in Prometheus dashboard. By default Prometheus dashboard is accessible at `http://localhost:9090`.
+Here `prometheus.yml` is the name of configuration file. You can now see OneBucket metrics in Prometheus dashboard. By default Prometheus dashboard is accessible at `http://localhost:9090`.
 
-Prometheus sets the `Host` header to `domain:port` as part of HTTP operations against the MinIO metrics endpoint. For MinIO deployments behind a load balancer, reverse proxy, or other control plane (HAProxy, nginx, pfsense, opnsense, etc.), ensure the network service supports routing these requests to the deployment.
+Prometheus sets the `Host` header to `domain:port` as part of HTTP operations against the OneBucket metrics endpoint. For OneBucket deployments behind a load balancer, reverse proxy, or other control plane (HAProxy, nginx, pfsense, opnsense, etc.), ensure the network service supports routing these requests to the deployment.
 
 ### 6. Configure Grafana
 
-After Prometheus is configured, you can use Grafana to visualize MinIO metrics. Refer the [document here to setup Grafana with MinIO prometheus metrics](https://github.com/minio/minio/blob/master/docs/metrics/prometheus/grafana/README.md).
+After Prometheus is configured, you can use Grafana to visualize OneBucket metrics. Refer the [document here to setup Grafana with OneBucket prometheus metrics](grafana/README.md).
 
-## List of metrics exposed by MinIO
+## List of metrics exposed by OneBucket
 
-- MinIO exports Prometheus compatible data by default as an authorized endpoint at `/minio/v2/metrics/cluster`. 
-- MinIO exports Prometheus compatible data by default which is bucket centric as an authorized endpoint at `/minio/v2/metrics/bucket`.
-- MinIO exports Prometheus compatible data by default which is node centric as an authorized endpoint at `/minio/v2/metrics/node`.
-- MinIO exports Prometheus compatible data by default which is resource centric as an authorized endpoint at `/minio/v2/metrics/resource`.
+- OneBucket exports Prometheus compatible data by default as an authorized endpoint at `/minio/v2/metrics/cluster`. 
+- OneBucket exports Prometheus compatible data by default which is bucket centric as an authorized endpoint at `/minio/v2/metrics/bucket`.
+- OneBucket exports Prometheus compatible data by default which is node centric as an authorized endpoint at `/minio/v2/metrics/node`.
+- OneBucket exports Prometheus compatible data by default which is resource centric as an authorized endpoint at `/minio/v2/metrics/resource`.
 
-All of these can be accessed via Prometheus dashboard. A sample list of exposed metrics along with their definition is available on our public demo server at
+All of these can be accessed via Prometheus dashboard. To see the exposed metrics along with their definition, query your own deployment. With `ONEBUCKET_PROMETHEUS_AUTH_TYPE=public` set, for example:
 
 ```sh
-curl https://play.min.io/minio/v2/metrics/cluster
+curl http://localhost:9000/minio/v2/metrics/cluster
 ```
 
 ### List of metrics reported Cluster and Bucket level
 
-[The list of metrics reported can be here](https://github.com/minio/minio/blob/master/docs/metrics/prometheus/list.md)
+[The list of metrics reported can be here](list.md)
 
 ### Configure Alerts for Prometheus
 
-[The Prometheus AlertManager and alerts can be configured following this](https://github.com/minio/minio/blob/master/docs/metrics/prometheus/alerts.md)
+[The Prometheus AlertManager and alerts can be configured following this](alerts.md)

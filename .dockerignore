@@ -5,6 +5,9 @@ default.etcd
 *.tar.gz
 *.bzip2
 *.zip
+/onebucket
+/minio
+.bin
 browser/node_modules
 node_modules
 docs/debugging/s3-verify/s3-verify

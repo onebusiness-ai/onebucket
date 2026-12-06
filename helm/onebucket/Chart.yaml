@@ -1,0 +1,22 @@
+apiVersion: v1
+description: OneBucket, an S3-compatible object storage server
+name: onebucket
+# The chart version continues the numbering of the upstream chart this one was
+# forked from.
+# TODO(onebucket): decide the chart versioning scheme before the first chart release.
+version: 5.4.0
+# TODO(onebucket): set to the OneBucket release this chart deploys once releases exist.
+appVersion: dev
+keywords:
+  - onebucket
+  - storage
+  - object-storage
+  - s3
+  - cluster
+home: https://onebusiness.ai
+sources:
+  - https://github.com/onebusiness-ai/onebucket
+# TODO(onebucket): add `icon` (URL of a OneBucket logo) once one exists.
+maintainers:
+  - name: OneBusiness
+    url: https://onebusiness.ai

@@ -1,8 +1,15 @@
-# Compression Guide [![Slack](https://slack.min.io/slack?type=svg)](https://slack.min.io)
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../assets/logo/onebucket-logo-dark.svg">
+    <img src="../../assets/logo/onebucket-logo.svg" alt="OneBucket" width="220">
+  </picture>
+</p>
 
-MinIO server allows streaming compression to ensure efficient disk space usage.
+# Compression Guide
+
+OneBucket server allows streaming compression to ensure efficient disk space usage.
 Compression happens inflight, i.e objects are compressed before being written to disk(s).
-MinIO uses [`klauspost/compress/s2`](https://github.com/klauspost/compress/tree/master/s2)
+OneBucket uses [`klauspost/compress/s2`](https://github.com/klauspost/compress/tree/master/s2)
 streaming compression due to its stability and performance.
 
 This algorithm is specifically optimized for machine generated content.
@@ -19,11 +26,11 @@ will increase speed when the content can be compressed.
 
 ### 1. Prerequisites
 
-Install MinIO - [MinIO Quickstart Guide](https://docs.min.io/community/minio-object-store/operations/deployments/baremetal-deploy-minio-on-redhat-linux.html).
+Install OneBucket - [OneBucket Quickstart Guide](../../README.md).
 
-### 2. Run MinIO with compression
+### 2. Run OneBucket with compression
 
-Compression can be enabled by updating the `compress` config settings for MinIO server config.
+Compression can be enabled by updating the `compress` config settings for OneBucket server config.
 Config `compress` settings take extensions and mime-types to be compressed.
 
 ```bash
@@ -54,17 +61,17 @@ The compression settings may also be set through environment variables.
 When set, environment variables override the defined `compress` config settings in the server config.
 
 ```bash
-export MINIO_COMPRESSION_ENABLE="on"
-export MINIO_COMPRESSION_EXTENSIONS=".txt,.log,.csv,.json,.tar,.xml,.bin"
-export MINIO_COMPRESSION_MIME_TYPES="text/*,application/json,application/xml"
+export ONEBUCKET_COMPRESSION_ENABLE="on"
+export ONEBUCKET_COMPRESSION_EXTENSIONS=".txt,.log,.csv,.json,.tar,.xml,.bin"
+export ONEBUCKET_COMPRESSION_MIME_TYPES="text/*,application/json,application/xml"
 ```
 
 > [!NOTE]
 > To enable compression for all content when using environment variables, set either or both of the extensions and MIME types to `*` instead of an empty string:
 > ```bash
-> export MINIO_COMPRESSION_ENABLE="on"
-> export MINIO_COMPRESSION_EXTENSIONS="*"
-> export MINIO_COMPRESSION_MIME_TYPES="*"
+> export ONEBUCKET_COMPRESSION_ENABLE="on"
+> export ONEBUCKET_COMPRESSION_EXTENSIONS="*"
+> export ONEBUCKET_COMPRESSION_MIME_TYPES="*"
 > ```
 
 ### 3. Compression + Encryption
@@ -75,8 +82,7 @@ See [CRIME TLS](https://en.wikipedia.org/wiki/CRIME) as an example of this.
 
 Therefore, compression is disabled when encrypting by default, and must be enabled separately.
 
-Consult our security experts on [SUBNET](https://min.io/pricing) to help you evaluate if
-your setup can use this feature combination safely.
+Evaluate carefully whether your setup can use this feature combination safely before enabling it.
 
 To enable compression+encryption use:
 
@@ -84,7 +90,7 @@ To enable compression+encryption use:
 ~ mc admin config set myminio compression allow_encryption=on
 ```
 
-Or alternatively through the environment variable `MINIO_COMPRESSION_ALLOW_ENCRYPTION=on`.
+Or alternatively through the environment variable `ONEBUCKET_COMPRESSION_ALLOW_ENCRYPTION=on`.
 
 ### 4. Excluded Types
 
@@ -131,7 +137,5 @@ the data directory to view the size of the object.
 
 ## Explore Further
 
-- [Use `mc` with MinIO Server](https://docs.min.io/community/minio-object-store/reference/minio-mc.html)
-- [Use `aws-cli` with MinIO Server](https://docs.min.io/community/minio-object-store/integrations/aws-cli-with-minio.html)
-- [Use `minio-go` SDK with MinIO Server](https://docs.min.io/community/minio-object-store/developers/go/minio-go.html)
-- [The MinIO documentation website](https://docs.min.io/community/minio-object-store/index.html)
+- [Use `mc` with OneBucket Server](../../modules/mc/README.md)
+- [Use `minio-go` SDK with OneBucket Server](../../modules/minio-go/README.md)

@@ -29,27 +29,27 @@ import (
 // Compression environment variables
 const (
 	Speed    = "speed"
-	EnvSpeed = "MINIO_SCANNER_SPEED"
+	EnvSpeed = "ONEBUCKET_SCANNER_SPEED"
 
 	IdleSpeed    = "idle_speed"
-	EnvIdleSpeed = "MINIO_SCANNER_IDLE_SPEED"
+	EnvIdleSpeed = "ONEBUCKET_SCANNER_IDLE_SPEED"
 
 	ExcessVersions    = "alert_excess_versions"
-	EnvExcessVersions = "MINIO_SCANNER_ALERT_EXCESS_VERSIONS"
+	EnvExcessVersions = "ONEBUCKET_SCANNER_ALERT_EXCESS_VERSIONS"
 
 	ExcessFolders    = "alert_excess_folders"
-	EnvExcessFolders = "MINIO_SCANNER_ALERT_EXCESS_FOLDERS"
+	EnvExcessFolders = "ONEBUCKET_SCANNER_ALERT_EXCESS_FOLDERS"
 
 	// All below are deprecated in October 2022 and
 	// replaced them with a single speed parameter
 	Delay            = "delay"
 	MaxWait          = "max_wait"
 	Cycle            = "cycle"
-	EnvDelay         = "MINIO_SCANNER_DELAY"
-	EnvCycle         = "MINIO_SCANNER_CYCLE"
-	EnvDelayLegacy   = "MINIO_CRAWLER_DELAY"
-	EnvMaxWait       = "MINIO_SCANNER_MAX_WAIT"
-	EnvMaxWaitLegacy = "MINIO_CRAWLER_MAX_WAIT"
+	EnvDelay         = "ONEBUCKET_SCANNER_DELAY"
+	EnvCycle         = "ONEBUCKET_SCANNER_CYCLE"
+	EnvDelayLegacy   = "ONEBUCKET_CRAWLER_DELAY"
+	EnvMaxWait       = "ONEBUCKET_SCANNER_MAX_WAIT"
+	EnvMaxWaitLegacy = "ONEBUCKET_CRAWLER_MAX_WAIT"
 )
 
 // Config represents the heal settings.

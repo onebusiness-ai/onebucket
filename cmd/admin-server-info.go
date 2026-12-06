@@ -139,7 +139,7 @@ func getLocalServerProperty(endpointServerPools EndpointServerPools, r *http.Req
 		kms.EnvKMSSecretKey:         {},
 	}
 	for _, v := range os.Environ() {
-		if !strings.HasPrefix(v, "MINIO") && !strings.HasPrefix(v, "_MINIO") {
+		if !strings.HasPrefix(v, "ONEBUCKET_") && !strings.HasPrefix(v, "_ONEBUCKET_") {
 			continue
 		}
 		split := strings.SplitN(v, "=", 2)

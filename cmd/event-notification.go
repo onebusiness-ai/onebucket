@@ -147,7 +147,7 @@ func (evnot *EventNotifier) Send(args eventArgs) {
 		return
 	}
 
-	// If MINIO_API_SYNC_EVENTS is set, send events synchronously.
+	// If ONEBUCKET_API_SYNC_EVENTS is set, send events synchronously.
 	evnot.targetList.Send(args.ToEvent(true), targetIDSet, globalAPIConfig.isSyncEventsEnabled())
 }
 
@@ -177,7 +177,7 @@ func (args eventArgs) ToEvent(escape bool) event.Event {
 				return globalMinioEndpoint
 			}
 			return getAPIEndpoints()[0]
-		}(), // MinIO specific custom elements.
+		}(), // OneBucket specific custom elements.
 	}
 
 	// Add deployment as part of response elements.

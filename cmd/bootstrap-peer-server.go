@@ -53,7 +53,7 @@ type ServerSystemConfig struct {
 // Diff - returns error on first difference found in two configs.
 func (s1 *ServerSystemConfig) Diff(s2 *ServerSystemConfig) error {
 	if s1.Checksum != s2.Checksum {
-		return fmt.Errorf("Expected MinIO binary checksum: %s, seen: %s", s1.Checksum, s2.Checksum)
+		return fmt.Errorf("Expected OneBucket binary checksum: %s, seen: %s", s1.Checksum, s2.Checksum)
 	}
 
 	ns1 := s1.NEndpoints
@@ -91,7 +91,7 @@ func (s1 *ServerSystemConfig) Diff(s2 *ServerSystemConfig) error {
 			extra = append(extra, k)
 		}
 	}
-	msg := "Expected MINIO_* environment name and values across all servers to be same: "
+	msg := "Expected ONEBUCKET_* environment name and values across all servers to be same: "
 	if len(missing) > 0 {
 		msg += fmt.Sprintf(`Missing environment values: %v. `, missing)
 	}
@@ -106,21 +106,21 @@ func (s1 *ServerSystemConfig) Diff(s2 *ServerSystemConfig) error {
 }
 
 var skipEnvs = map[string]struct{}{
-	"MINIO_OPTS":                   {},
-	"MINIO_CERT_PASSWD":            {},
-	"MINIO_SERVER_DEBUG":           {},
-	"MINIO_DSYNC_TRACE":            {},
-	"MINIO_ROOT_USER":              {},
-	"MINIO_ROOT_PASSWORD":          {},
-	"MINIO_ACCESS_KEY":             {},
-	"MINIO_SECRET_KEY":             {},
-	"MINIO_OPERATOR_VERSION":       {},
-	"MINIO_VSPHERE_PLUGIN_VERSION": {},
-	"MINIO_CI_CD":                  {},
+	"ONEBUCKET_OPTS":                   {},
+	"ONEBUCKET_CERT_PASSWD":            {},
+	"ONEBUCKET_SERVER_DEBUG":           {},
+	"ONEBUCKET_DSYNC_TRACE":            {},
+	"ONEBUCKET_ROOT_USER":              {},
+	"ONEBUCKET_ROOT_PASSWORD":          {},
+	"ONEBUCKET_ACCESS_KEY":             {},
+	"ONEBUCKET_SECRET_KEY":             {},
+	"ONEBUCKET_OPERATOR_VERSION":       {},
+	"ONEBUCKET_VSPHERE_PLUGIN_VERSION": {},
+	"ONEBUCKET_CI_CD":                  {},
 }
 
 func getServerSystemCfg() *ServerSystemConfig {
-	envs := env.List("MINIO_")
+	envs := env.List("ONEBUCKET_")
 	envValues := make(map[string]string, len(envs))
 	for _, envK := range envs {
 		// skip certain environment variables as part

@@ -55,6 +55,12 @@ var (
 	// MinioReleaseURL - release URL.
 	MinioReleaseURL = MinioReleaseBaseURL + minioOSARCH + SlashSeparator
 
+	// upstreamServicesDisabled - OneBucket does not use MinIO, Inc. services.
+	// While true the server never checks dl.min.io for releases, never
+	// self-updates from there, and never uploads diagnostics to SUBNET.
+	// An operator can still pass an explicit update URL to the admin API.
+	upstreamServicesDisabled = true
+
 	// MinioStoreName - MinIO store name.
 	MinioStoreName = "MinIO"
 
@@ -62,7 +68,7 @@ var (
 	MinioUAName = "MinIO"
 
 	// MinioBannerName - MinIO banner name for startup message.
-	MinioBannerName = "MinIO Object Storage Server"
+	MinioBannerName = "OneBucket Object Storage Server"
 
 	// MinioLicense - MinIO server license.
 	MinioLicense = "GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html"
