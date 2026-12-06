@@ -14,7 +14,10 @@ The security fixes in each release are listed in [CHANGELOG.md](CHANGELOG.md).
 
 Please report security bugs in OneBucket privately, not through public issues or pull requests.
 
-Send your report by email to <security@onebusiness.ai>.
+Use either of these private channels:
+
+- [Report a vulnerability](https://github.com/onebusiness-ai/onebucket/security/advisories/new) on GitHub (the "Report a vulnerability" button under the repository's Security tab). This needs a GitHub account; the report is visible only to you and the maintainers.
+- Email <security@onebusiness.ai>.
 
 Please provide a detailed explanation of the issue. In particular, outline the type of the security
 issue (DoS, authentication bypass, information disclosure, ...) and the assumptions you're making (e.g. do
@@ -32,8 +35,9 @@ OneBucket intends to use the following disclosure process:
    If the report is rejected the response explains why.
 3. Code is audited to find any potential similar problems.
 4. Fixes are prepared for the current source tree and released as a new version.
-5. Once the fix is released, it is described in [CHANGELOG.md](CHANGELOG.md).
-   TODO(onebucket): where security advisories are published, beyond the changelog.
+5. Once the fix is released, a security advisory is published under
+   [Security advisories](https://github.com/onebusiness-ai/onebucket/security/advisories)
+   in the source repository, and the fix is described in [CHANGELOG.md](CHANGELOG.md).
    Please say in your report whether OneBucket should mention your contribution w.r.t. fixing
    the security issue. By default OneBucket will **not** publish this information to protect your privacy.
 

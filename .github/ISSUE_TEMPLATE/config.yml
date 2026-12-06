@@ -1,6 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Report a security vulnerability
-    url: https://github.com/onebusiness-ai/onebucket/blob/main/SECURITY.md
-    about: Do not open a public issue. Report vulnerabilities privately by email to security@onebusiness.ai.
-# TODO(onebucket): add a community discussion channel once one exists.
+    url: https://github.com/onebusiness-ai/onebucket/security/advisories/new
+    about: Do not open a public issue. Report vulnerabilities privately here, or by email to security@onebusiness.ai.
+  - name: Questions and discussion
+    url: https://github.com/onebusiness-ai/onebucket/discussions
+    about: Ask questions and discuss ideas with the community.
