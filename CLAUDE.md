@@ -22,6 +22,10 @@ Project goals: full S3 compatibility, a complete admin UI built into the product
 - **No calls to MinIO, Inc. services.** `upstreamServicesDisabled` in `cmd/build-constants.go` turns off the release check against `dl.min.io`, the default self-update source, and SUBNET call-home uploads. Do not reintroduce such calls; an operator-supplied update URL is still honoured.
 - Do not invent project URLs, registries, or contact addresses. Unresolved ones are marked `TODO(onebucket): ...`; grep for that marker.
 
+## Versioning
+
+The product version is semantic (`MAJOR.MINOR.PATCH`) and lives in the `VERSION` file at the repository root; it is stamped into the binary as `cmd.SemVer`, used for image tags (`make docker`, `make docker-mc`) and mirrored in the Helm chart's `version`, `appVersion` and default image tags. Git tags are `vX.Y.Z`. The binary also still carries an upstream-style `RELEASE.<commit timestamp>` tag (`cmd.ReleaseTag`), because clients and the admin API parse that form; release builds set `ONEBUCKET_RELEASE=RELEASE` when generating ldflags, otherwise the tag is `DEVELOPMENT.<timestamp>`.
+
 ## Commands
 
 Go 1.24+ is required (`go.mod` pins toolchain `go1.24.8`; newer local toolchains work).

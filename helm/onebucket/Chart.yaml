@@ -1,12 +1,9 @@
 apiVersion: v1
 description: OneBucket, an S3-compatible object storage server
 name: onebucket
-# The chart version continues the numbering of the upstream chart this one was
-# forked from.
-# TODO(onebucket): decide the chart versioning scheme before the first chart release.
-version: 5.4.0
-# TODO(onebucket): set to the OneBucket release this chart deploys once releases exist.
-appVersion: dev
+# Chart version and appVersion follow the OneBucket product version.
+version: 1.0.0
+appVersion: 1.0.0
 keywords:
   - onebucket
   - storage

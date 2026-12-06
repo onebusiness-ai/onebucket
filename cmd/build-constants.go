@@ -31,6 +31,12 @@ var (
 	// Version - version time.RFC3339.
 	Version = "DEVELOPMENT.GOGET"
 
+	// SemVer is the OneBucket product version (semantic versioning), set at
+	// build time from the ONEBUCKET_VERSION environment variable. ReleaseTag
+	// keeps the upstream RELEASE.<timestamp> form because clients and the
+	// admin API parse it.
+	SemVer = "0.0.0-dev"
+
 	// ReleaseTag - release tag in TAG.%Y-%m-%dT%H-%M-%SZ.
 	ReleaseTag = "DEVELOPMENT.GOGET"
 

@@ -8,8 +8,10 @@ GOARCH ?= $(shell go env GOARCH)
 VERSION ?= $(shell git describe --tags)
 # Images are published under the OneBusiness Docker Hub account.
 REPO ?= docker.io/onebusinessai
-TAG ?= $(REPO)/onebucket:$(VERSION)
-MC_TAG ?= $(REPO)/mc:$(VERSION)
+# Product version (semantic versioning), kept in the VERSION file.
+SEMVER ?= $(shell cat VERSION)
+TAG ?= $(REPO)/onebucket:$(SEMVER)
+MC_TAG ?= $(REPO)/mc:$(SEMVER)
 
 GOLANGCI_DIR = .bin/golangci/$(GOLANGCI_VERSION)
 GOLANGCI = $(GOLANGCI_DIR)/golangci-lint
@@ -184,7 +186,7 @@ build: checks build-debugging ## builds onebucket to $(PWD)
 
 docker: checks ## builds onebucket docker container from this source tree
 	@echo "Building onebucket docker image '$(TAG)'"
-	@docker build -q --no-cache -t $(TAG) --build-arg VERSION="$(VERSION)" --build-arg LDFLAGS="$(LDFLAGS)" . -f Dockerfile
+	@docker build -q --no-cache -t $(TAG) --build-arg VERSION="$(SEMVER)" --build-arg LDFLAGS="$(LDFLAGS)" . -f Dockerfile
 
 docker-mc: checks ## builds the mc client docker container from this source tree
 	@echo "Building mc docker image '$(MC_TAG)'"

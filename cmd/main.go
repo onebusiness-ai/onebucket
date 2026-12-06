@@ -179,12 +179,12 @@ func startupBanner(banner io.Writer) {
 	CopyrightYear = strconv.Itoa(time.Now().Year())
 	fmt.Fprintln(banner, color.Blue("Copyright:")+color.Bold(" 2015-%s MinIO, Inc. and OneBucket contributors", CopyrightYear))
 	fmt.Fprintln(banner, color.Blue("License:")+color.Bold(" "+MinioLicense))
-	fmt.Fprintln(banner, color.Blue("Version:")+color.Bold(" %s (%s %s/%s)", ReleaseTag, runtime.Version(), runtime.GOOS, runtime.GOARCH))
+	fmt.Fprintln(banner, color.Blue("Version:")+color.Bold(" %s (%s, %s %s/%s)", SemVer, ReleaseTag, runtime.Version(), runtime.GOOS, runtime.GOARCH))
 }
 
 func versionBanner(c *cli.Context) io.Reader {
 	banner := &strings.Builder{}
-	fmt.Fprintln(banner, color.Bold("%s version %s (commit-id=%s)", c.App.Name, c.App.Version, CommitID))
+	fmt.Fprintln(banner, color.Bold("%s version %s (%s, commit-id=%s)", c.App.Name, SemVer, c.App.Version, CommitID))
 	fmt.Fprintln(banner, color.Blue("Runtime:")+color.Bold(" %s %s/%s", runtime.Version(), runtime.GOOS, runtime.GOARCH))
 	fmt.Fprintln(banner, color.Blue("License:")+color.Bold(" GNU AGPLv3 - https://www.gnu.org/licenses/agpl-3.0.html"))
 	fmt.Fprintln(banner, color.Blue("Copyright:")+color.Bold(" 2015-%s MinIO, Inc. and OneBucket contributors", CopyrightYear))

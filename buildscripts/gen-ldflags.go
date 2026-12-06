@@ -24,6 +24,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -36,11 +37,34 @@ func genLDFlags(version string) string {
 	ldflagsStr += " -X github.com/minio/minio/cmd.Version=" + version
 	ldflagsStr += " -X github.com/minio/minio/cmd.CopyrightYear=" + copyrightYear
 	ldflagsStr += " -X github.com/minio/minio/cmd.ReleaseTag=" + releaseTag
+	ldflagsStr += " -X github.com/minio/minio/cmd.SemVer=" + semVer()
 	ldflagsStr += " -X github.com/minio/minio/cmd.CommitID=" + commitID()
 	ldflagsStr += " -X github.com/minio/minio/cmd.ShortCommitID=" + commitID()[:12]
 	ldflagsStr += " -X github.com/minio/minio/cmd.GOPATH=" + os.Getenv("GOPATH")
 	ldflagsStr += " -X github.com/minio/minio/cmd.GOROOT=" + os.Getenv("GOROOT")
 	return ldflagsStr
+}
+
+var semVerRe = regexp.MustCompile(`^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$`)
+
+// semVer returns the OneBucket product version: the ONEBUCKET_VERSION
+// environment variable if set, otherwise the content of the VERSION file at
+// the root of the repository.
+func semVer() string {
+	v := strings.TrimSpace(os.Getenv("ONEBUCKET_VERSION"))
+	if v == "" {
+		b, err := os.ReadFile("VERSION")
+		if err != nil {
+			fmt.Fprintln(os.Stderr, "Error reading the VERSION file: ", err)
+			os.Exit(1)
+		}
+		v = strings.TrimSpace(string(b))
+	}
+	if !semVerRe.MatchString(v) {
+		fmt.Fprintf(os.Stderr, "Invalid product version %q, expected MAJOR.MINOR.PATCH\n", v)
+		os.Exit(1)
+	}
+	return v
 }
 
 // genReleaseTag prints release tag to the console for easy git tagging.

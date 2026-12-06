@@ -15,11 +15,10 @@ clusterDomain: cluster.local
 ## Images are published under the OneBusiness Docker Hub account. To use your
 ## own build instead, run `docker build -t <registry>/onebucket:<tag> .` at the
 ## root of the source repository and set repository and tag accordingly.
-## TODO(onebucket): pin `tag` to a release once releases exist.
 ##
 image:
   repository: docker.io/onebusinessai/onebucket
-  tag: latest
+  tag: 1.0.0
   pullPolicy: IfNotPresent
 
 imagePullSecrets: []
@@ -30,11 +29,10 @@ imagePullSecrets: []
 ## accounts and to run custom commands. The image must provide `/usr/bin/mc`
 ## and `/bin/sh`. It is built from the same source tree as the server
 ## (`docker build --target mc -t <registry>/mc:<tag> .`).
-## TODO(onebucket): pin `tag` to a release once releases exist.
 ##
 mcImage:
   repository: docker.io/onebusinessai/mc
-  tag: latest
+  tag: 1.0.0
   pullPolicy: IfNotPresent
 
 ## onebucket mode, i.e. standalone or distributed
