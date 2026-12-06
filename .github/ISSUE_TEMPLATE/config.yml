@@ -1,3 +1,6 @@
 blank_issues_enabled: false
-# TODO(onebucket): add contact_links (community discussion channel, security
-# reporting address) once such channels exist. None are listed for now.
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/onebusiness-ai/onebucket/blob/main/SECURITY.md
+    about: Do not open a public issue. Report vulnerabilities privately by email to security@onebusiness.ai.
+# TODO(onebucket): add a community discussion channel once one exists.

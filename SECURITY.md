@@ -14,9 +14,7 @@ The security fixes in each release are listed in [CHANGELOG.md](CHANGELOG.md).
 
 Please report security bugs in OneBucket privately, not through public issues or pull requests.
 
-TODO(onebucket): security contact address (private channel for vulnerability reports).
-
-Until a dedicated security contact is published here, there is no private reporting channel for this project. Please do not disclose details of a vulnerability publicly in the meantime.
+Send your report by email to <security@onebusiness.ai>.
 
 Please provide a detailed explanation of the issue. In particular, outline the type of the security
 issue (DoS, authentication bypass, information disclosure, ...) and the assumptions you're making (e.g. do

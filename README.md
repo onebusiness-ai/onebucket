@@ -129,7 +129,7 @@ OneBucket does not ship its own command-line client. The upstream MinIO Client (
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [PULL_REQUESTS_ETIQUETTE.md](PULL_REQUESTS_ETIQUETTE.md). Participation is covered by the [code of conduct](code_of_conduct.md).
 
-To report a security issue, see [SECURITY.md](SECURITY.md).
+To report a security issue, write to <security@onebusiness.ai>; see [SECURITY.md](SECURITY.md).
 
 ## License and attribution
 
